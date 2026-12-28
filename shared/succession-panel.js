@@ -751,6 +751,7 @@
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--sds-body-m-book-font-size,14px); line-height:var(--sds-body-m-book-line-height,18px); font-weight:var(--sds-body-m-book-font-weight,400); color:var(--sds-text-neutral-title,#131313); }
 #scn-root .scn-stag--success { background:var(--sds-bg-status-tag-successLow,#e5f6ee); border-left-color:var(--sds-border-feedback-successHigh,#00a251); }
 #scn-root .scn-stag--pending { background:var(--sds-bg-status-tag-warningLow,#fff7e5); border-left-color:var(--sds-border-feedback-warningHigh,#ffad0d); }
+#scn-root .scn-stag--error   { background:var(--sds-bg-status-tag-errorLow,#ffe9e9);   border-left-color:var(--sds-border-feedback-errorHigh,#ff2323); }
 /* SDS Status Tag, Size S (20px · 2×8 padding · body/s/book) beside a name in table rows */
 #scn-root .scn-td-line > .scn-stag { flex:0 0 auto; margin:-1px 0; height:var(--sds-size-20,20px); padding:var(--sds-padding-2,2px) var(--sds-padding-8,8px);
   font-size:var(--sds-body-s-book-font-size,12px); line-height:var(--sds-body-s-book-line-height,16px); }
@@ -1229,7 +1230,20 @@
 #scn-root .scn-af-body { gap:var(--sds-gap-12,12px); overflow:auto; }
 /* Nomination Details */
 #scn-root .scn-nd-body .scn-dgrid { margin-top:0; }
-#scn-root .scn-nd-sec { margin-top:var(--sds-margin-32,32px); padding-top:var(--sds-padding-32,32px); border-top:var(--sds-border-weight-small,1px) solid var(--sds-border-secondary-light,#d2d2d2); }   /* divider between sections, 32px either side */
+#scn-root .scn-nd-sec { margin-top:var(--sds-margin-32,32px); }   /* sections 32px apart, no dividers */
+/* SDS Accordion · Standalone · Grey — 1px light2 box, radius 4; 48px header (12/16 padding), title + right chevron in a 24px tertiary small button; body 16px padding */
+#scn-root .scn-nd-acc { border:var(--sds-border-weight-small,1px) solid var(--sds-border-neutralGrey-light2,#e9e9e9); border-radius:var(--sds-border-radius-4,4px); overflow:hidden; background:var(--sds-bg-neutralWhite-default,#fff); }
+#scn-root .scn-nd-acc-head { width:100%; box-sizing:border-box; min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:var(--sds-gap-16,16px); padding:var(--sds-padding-12,12px) var(--sds-padding-16,16px); background:var(--sds-bg-neutralWhite-default,#fff); border:0; font:inherit; text-align:left; cursor:pointer; }
+#scn-root .scn-nd-acc-head:hover { background:var(--sds-bg-neutralGrey-hover-light,#f2f2f2); }
+#scn-root .scn-nd-acc-head:focus-visible { outline:none; }
+#scn-root .scn-nd-acc-title { font-size:var(--sds-body-l-book-font-size,16px); line-height:24px; font-weight:var(--sds-body-l-book-font-weight,400); color:var(--sds-text-neutral-label,#4d4d4d); }
+#scn-root .scn-nd-acc.is-open .scn-nd-acc-title { font-size:var(--sds-body-l-medium-font-size,16px); line-height:var(--sds-body-l-medium-line-height,20px); font-weight:var(--sds-body-l-medium-font-weight,500); }
+#scn-root .scn-nd-acc-chev { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:var(--sds-size-24,24px); height:var(--sds-size-24,24px); border-radius:var(--sds-border-radius-2,2px); color:var(--sds-icon-neutralGrey-default,#4d4d4d); transition:transform .2s; }
+#scn-root .scn-nd-acc-chev svg { width:var(--sds-size-16,16px); height:var(--sds-size-16,16px); }
+#scn-root .scn-nd-acc.is-open .scn-nd-acc-chev { transform:rotate(180deg); }
+#scn-root .scn-nd-acc-body { padding:var(--sds-padding-16,16px); border-top:var(--sds-border-weight-small,1px) solid var(--sds-border-neutralGrey-light2,#e9e9e9); }
+#scn-root .scn-nd-acc-body[hidden] { display:none; }
+@media (prefers-reduced-motion: reduce) { #scn-root .scn-nd-acc-chev { transition:none; } }
 #scn-root .scn-nd-sec-title { margin:0; font-size:var(--sds-title-xxs-bold-font-size,16px); font-weight:var(--sds-body-m-bold-font-weight,700); line-height:var(--sds-title-xxs-bold-line-height,20px); color:var(--sds-text-neutral-title,#131313); }   /* same as .scn-dsection-title (Successor details section headers) */
 #scn-root .scn-nd-sec-body { margin-top:var(--sds-margin-12,12px); }
 #scn-root .scn-nd-qa { display:flex; flex-direction:column; gap:var(--sds-gap-16,16px); }
@@ -1566,7 +1580,7 @@
       ? `${headCb}<div class="scn-th">Rank</div><div class="scn-th">Name</div><div class="scn-th">9-box</div><div class="scn-th">Tagged learnings</div><div class="scn-th">Readiness</div><div class="scn-th scn-c-act">Action</div>`
       : `${headCb}<div class="scn-th">Successor</div>
          <button type="button" class="scn-th scn-th-sort ${sortDir ? 'is-sorted is-' + sortDir : ''}" id="scn-sort-ready" aria-sort="${sortDir === 'asc' ? 'ascending' : sortDir === 'desc' ? 'descending' : 'none'}">Readiness${I.sort}</button>
-         <div class="scn-th">Relation</div><div class="scn-th" data-tip="Personal development plan completion">Achievement %</div><div class="scn-th">Pool name</div><div class="scn-th scn-c-act">Action</div>`;
+         <div class="scn-th">Relation</div><div class="scn-th">Achievement %</div><div class="scn-th">Pool name</div><div class="scn-th scn-c-act">Action</div>`;
 
     const body = total
       ? (grouped ? groupedRowsHTML(rows, ranked) : rows.map((m, i) => row(m, ranked, i, rows.length)).join(''))
@@ -1891,7 +1905,7 @@
   function openCardMenu(cardEl, id) {
     const kb = cardEl.querySelector('.scn-card-kebab-wrap .scn-card-kebab');
     showRowMenu(kb, id, `
-      <button class="scn-menu-item" data-act="details"><span>View Details</span></button>
+      <button class="scn-menu-item" data-act="details"><span>View Succession Details</span></button>
       <button class="scn-menu-item" data-act="profile"><span>View Talent Profile</span></button>
       ${_group === 'successors' ? `<button class="scn-menu-item" data-act="transfer"><span>Transfer</span></button>` : ''}
       ${_group === 'successors' ? '' : `<button class="scn-menu-item" data-act="graduate"><span>Graduate</span></button>`}
@@ -3062,7 +3076,8 @@
   const PLAN_STATUS = {
     approved: { label: 'Approved',         type: 'success' },
     pending:  { label: 'Pending Approval', type: 'pending' },
-    nominated:{ label: 'Nominated',        type: 'pending' }
+    nominated:{ label: 'Nominated',        type: 'pending' },
+    rejected: { label: 'Rejected',         type: 'error' }      // approval-flow stage only (red SDS status tag)
   };
   function stag(key) { const st = PLAN_STATUS[key] || PLAN_STATUS.approved; return `<span class="scn-stag scn-stag--${st.type}" title="${esc(st.label)}">${esc(st.label)}</span>`; }
   // No draft state: a nomination is either approved or pending approval (same seed split as before; former drafts are approved)
@@ -3590,7 +3605,8 @@
     const p2 = n => String(n).padStart(2, '0');
     const stamp = d => `${fmtDMY(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
     let t = new Date(2026, 11, 22 - done * 3, 9 + Math.floor(rnd() * 8), Math.floor(rnd() * 60));
-    return APPROVAL_STAGES.map((role, i) => {
+    const parse = str => { const [d, hm] = str.split(' '), [dd, mm, yy] = d.split('-').map(Number), [h, mi] = hm.split(':').map(Number); return new Date(yy, mm - 1, dd, h, mi); };
+    const flow = APPROVAL_STAGES.map((role, i) => {
       if (i < done) {
         const by = people[Math.floor(rnd() * people.length)], trig = new Date(t), comp = new Date(t.getTime() + (1 + Math.floor(rnd() * 2)) * 86400000 + Math.floor(rnd() * 5) * 3600000);
         t = comp;
@@ -3599,6 +3615,14 @@
       if (i === done) return { role, by: '', status: 'pending', trigger: stamp(t), completed: '', act: true };
       return { role, by: '', status: '', trigger: '', completed: '' };
     });
+    // Showcase: one nomination was rejected at the second stage, then resubmitted — that stage is pending again
+    if (_emp.id === TP_SHOWCASE_ID && r.kind === 'person' && /Beatrice Costa/.test(r.owner && r.owner.name || '')) {
+      const pend = flow[done], trig = parse(pend.trigger), comp = new Date(trig.getTime() + 86400000 + 3 * 3600000);
+      const by = people.filter(e => e.name !== flow[0].by)[Math.floor(rnd() * (people.length - 1))];
+      pend.trigger = stamp(new Date(comp.getTime() + 2 * 3600000));
+      flow.splice(done, 0, { role: pend.role, by: by ? by.name : 'Admin', status: 'rejected', trigger: stamp(trig), completed: stamp(comp) });
+    }
+    return flow;
   }
   /* Nomination Details (nested panel) — who nominated whom, when, to what; the initiator form answers and the approval flow */
   function nominationInfo(r) {
@@ -3622,15 +3646,22 @@
     const rows = flow.map((st, i) => `<div class="scn-tr scn-trow" role="row">
         <div class="scn-td">${esc(st.role)}</div>
         <div class="scn-td">${st.by ? esc(st.by) : dash}</div>
-        <div class="scn-td">${st.status === 'approved' ? stag('approved') : (st.status === 'pending' ? stag('pending') : dash)}</div>
+        <div class="scn-td">${st.status ? stag(st.status) : dash}</div>
         <div class="scn-td">${st.trigger || dash}</div>
         <div class="scn-td">${st.completed || dash}</div>
         <div class="scn-td">${st.act ? '<button type="button" class="scn-btn-secondary scn-af-act" data-af-act>Act</button>'
-          : (st.status === 'approved' ? `<button type="button" class="scn-btn-link scn-af-view" data-af-view="${i}">View</button>` : dash)}</div>
+          : (st.completed ? `<button type="button" class="scn-btn-link scn-af-view" data-af-view="${i}">View</button>` : dash)}</div>
       </div>`).join('');
     const sec = (key, title, body) => `<section class="scn-nd-sec" data-sec="${key}" aria-labelledby="scn-nd-${key}">
         <h3 class="scn-nd-sec-title" id="scn-nd-${key}">${title}</h3>
         <div class="scn-nd-sec-body">${body}</div>
+      </section>`;
+    // Initiator Form — SDS Standalone accordion, collapsed by default
+    const accSec = (key, title, body) => `<section class="scn-nd-sec scn-nd-acc" data-sec="${key}">
+        <button type="button" class="scn-nd-acc-head" id="scn-nd-${key}" aria-expanded="false" aria-controls="scn-nd-${key}-body">
+          <span class="scn-nd-acc-title">${title}</span><span class="scn-nd-acc-chev" aria-hidden="true">${I.chevD}</span>
+        </button>
+        <div class="scn-nd-acc-body" id="scn-nd-${key}-body" role="region" aria-labelledby="scn-nd-${key}" hidden>${body}</div>
       </section>`;
     const initBody = `<div class="scn-nd-qa">
         ${cell('Explain the purpose of this nomination', esc(info.init.purpose))}
@@ -3660,12 +3691,18 @@
           ${cell('Pool type', isTalent ? 'Talent Pool' : (isPool ? 'Succession Pool' : 'Succession Plan'))}
           ${cell('Readiness', info.m.readiness ? chip(info.m.readiness) : '—')}
         </div>
-        ${sec('init', 'Initiator Form', initBody)}
+        ${accSec('init', 'Initiator Form', initBody)}
         ${sec('flow', 'Approval Flow', flowBody)}
       </div>
       <div class="scn-foot"><button type="button" class="scn-btn-secondary" id="scn-nd-del">Delete nomination</button></div>`;
     nest.setAttribute('aria-labelledby', 'scn-nest-title');
     nest.querySelector('#scn-nest-back').addEventListener('click', () => closeNest());
+    nest.querySelectorAll('.scn-nd-acc-head').forEach(h => h.addEventListener('click', () => {
+      const open = h.getAttribute('aria-expanded') !== 'true';
+      h.setAttribute('aria-expanded', String(open));
+      h.closest('.scn-nd-acc').classList.toggle('is-open', open);
+      document.getElementById(h.getAttribute('aria-controls')).hidden = !open;
+    }));
     const act = nest.querySelector('[data-af-act]');
     // Acting on an approval happens in the product's existing Act panel — the prototype only points to it
     if (act) act.addEventListener('click', () => openModal(`
