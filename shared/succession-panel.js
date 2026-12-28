@@ -3119,7 +3119,13 @@
     hideTip();
     const d = successorToData();
     const isPlans = _toGroup === 'plans';
-    const rows = isPlans ? d.plans : d.pools;
+    const all = isPlans ? d.plans : d.pools;
+    // Search by name or ID — same behaviour as the Successor tab's search
+    const q = _query.trim().toLowerCase();
+    const hay = r => (isPlans
+      ? (r.kind === 'position' ? [r.title, r.key] : [r.owner.name, r.owner.id, r.owner.role])
+      : [r.name, ...poolRoles(r)]).filter(Boolean).join(' ').toLowerCase();
+    const rows = q ? all.filter(r => hay(r).includes(q)) : all;
     const kebab = label => `<div class="scn-td scn-c-act">
         <button class="scn-card-kebab scn-tbl-edit" aria-label="Edit ${esc(label)}" data-tip="Edit">${I.edit}</button>
         <div class="scn-card-kebab-wrap"><button class="scn-card-kebab" aria-label="Actions for ${esc(label)}" data-tip="Actions">${I.kebab}</button></div>
@@ -3160,6 +3166,7 @@
         title: isPlans ? 'No succession plans' : 'No succession pools',
         sub: isPlans ? `${esc(_emp.name)} isn’t a successor in any employee or position plan.` : `${esc(_emp.name)} isn’t in any role-based succession pool.`,
         actions: [{ key: 'addTo', label: nom ? 'Nominate' : (isPlans ? 'Add to plan' : 'Add to pool'), icon: I.plus }] })}</div>`;
+    const noMatch = `<div class="scn-tbl-empty">${emptyState({ art: 'search', title: `No matches for “${esc(_query.trim())}”`, sub: 'Check spelling or try a broader term.', actions: [{ key: 'clear', label: 'Clear search' }] })}</div>`;
     host.innerHTML = `
       <div class="scn-toolbar">
         <div class="scn-seg-row">
@@ -3175,18 +3182,30 @@
             </div>
           </div>
         </div>
+        ${all.length ? `<div class="scn-tools-row">
+          <div class="scn-searchwrap">${I.search}<input class="scn-search" id="scn-search" placeholder="Search by name or ID" aria-label="Search ${isPlans ? 'succession plans' : 'succession pools'}" value="${esc(_query)}"></div>
+        </div>` : ''}
       </div>
       <div class="scn-body" id="scn-list">
         <div class="scn-tbl ${isPlans ? 'scn-tbl--to-plans' : 'scn-tbl--to-pools'}" role="table" aria-label="${isPlans ? 'Succession plans' : 'Succession pools'}">
           <div class="scn-tscroll">
             <div class="scn-tr scn-thead" role="row">${head}</div>
-            <div class="scn-tbody" role="rowgroup">${rows.length ? rows.map(isPlans ? planRow : poolRow).join('') : empty}</div>
+            <div class="scn-tbody" role="rowgroup">${rows.length ? rows.map(isPlans ? planRow : poolRow).join('') : (all.length ? noMatch : empty)}</div>
           </div>
         </div>
       </div>`;
 
-    host.querySelectorAll('[data-to-group]').forEach(b => b.addEventListener('click', () => { _toGroup = b.dataset.toGroup; renderTab(); }));
-    wireEmpty(host, { addTo: () => openAddToSuccession(isPlans ? 'plan' : 'pool') });
+    host.querySelectorAll('[data-to-group]').forEach(b => b.addEventListener('click', () => { if (_toGroup !== b.dataset.toGroup) _query = ''; _toGroup = b.dataset.toGroup; renderTab(); }));
+    const search = host.querySelector('#scn-search');
+    if (search) search.addEventListener('input', e => {
+      _query = e.target.value; const pos = e.target.selectionStart;
+      renderTab();   // re-render, then put the caret back where it was
+      const s2 = document.getElementById('scn-search'); if (s2) { s2.focus(); s2.setSelectionRange(pos, pos); }
+    });
+    wireEmpty(host, {
+      addTo: () => openAddToSuccession(isPlans ? 'plan' : 'pool'),
+      clear: () => { _query = ''; renderTab(); const s2 = document.getElementById('scn-search'); if (s2) s2.focus(); },
+    });
     const toAdd = host.querySelector('#scn-to-add'), toMenu = host.querySelector('#scn-to-add-menu');
     toAdd.addEventListener('click', e => { e.stopPropagation(); closeCardMenus(); toMenu.classList.toggle('is-open'); });
     toMenu.querySelectorAll('[data-to-add]').forEach(b => b.addEventListener('click', () => { toMenu.classList.remove('is-open'); openAddToSuccession(b.dataset.toAdd); }));
