@@ -378,10 +378,11 @@
   const _gCollapsed = new Set();
   let _sort = null;            // { key:'readiness', dir:'asc'|'desc' } — Role Successors only
   let _toGroup = 'plans';      // Successor To tab: plans | pools
+  let _toPage = 1, _tpPage = 1; // current page of the Successor To and Talent Pools tables
   let _mode = 'succession';   // succession | talentPools — the same panel shell serves both
   let _access = 'full';        // full = add directly · nominate = can only nominate (shows as Nominated until approved)
   const _posPlans = {};        // empId → position-based plans this employee is a successor in
-  function resetListState() { _sel = new Set(); _page = 1; _sort = null; }
+  function resetListState() { _sel = new Set(); _page = 1; _sort = null; _toPage = 1; _tpPage = 1; }
 
   /* Role-pool details — relation to the employee and the talent pool the person sits in.
      Own seed per person so adding these doesn't shift the rest of the generated data. */
@@ -741,7 +742,7 @@
 #scn-root .scn-tbl.scn-tbl--to-pools { --scn-cols:minmax(240px,320px) minmax(120px,1fr) minmax(128px,1fr) 88px; --scn-minw:576px; }   /* Pool name (+ approval tag) ≤ 320px · Readiness · Achievement % share the rest · Action */
 #scn-root .scn-tbl.scn-tbl--talent { --scn-cols:minmax(240px,280px) minmax(120px,1fr) minmax(128px,1fr) minmax(120px,1fr) 88px; --scn-minw:696px; }   /* Talent pool (+ state tag) ≤ 280px · Readiness · Achievement % · Added on share the rest · Action */
 #scn-root #scn-list.scn-body--solo { padding-top:var(--sds-padding-16,16px); }   /* no toolbar above the table */
-#scn-root .scn-td-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--sds-body-m-book-font-size,14px); line-height:var(--sds-body-m-book-line-height,18px); color:var(--sds-text-neutral-title,#131313); }
+#scn-root .scn-td-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--sds-body-m-medium-font-size,14px); font-weight:var(--sds-body-m-medium-font-weight,500); line-height:var(--sds-body-m-medium-line-height,18px); color:var(--sds-text-neutral-title,#131313); }   /* non-link row names: same weight as the linked names (.scn-td-name), in title black */
 #scn-root .scn-td-of { margin-left:var(--sds-margin-4,4px); font-size:var(--sds-body-s-book-font-size,12px); line-height:var(--sds-body-s-book-line-height,16px); color:var(--sds-text-neutral-labelLight,#797979); white-space:nowrap; }
 /* SDS Avatar › Icon — position plans have no photo */
 #scn-root .scn-td-av.is-icon { display:inline-flex; align-items:center; justify-content:center; background:var(--sds-bg-neutralGrey-default,#d2d2d2); color:var(--sds-icon-neutralGrey-default,#4d4d4d); }
@@ -1377,6 +1378,7 @@
     ensureDom();
     _ctx = ctx || {};
     if (_ctx.access) _access = _ctx.access;
+    if (!_emp || _emp.id !== emp.id || _mode !== mode) { _toPage = 1; _tpPage = 1; }   // new person or panel → back to page 1
     _emp = emp; _mode = mode;
     document.getElementById('scn-tabs').hidden = mode === 'talentPools';
     // SDS Panel Right header: action title (Title Case) + who it's for
@@ -1582,7 +1584,7 @@
           <div class="scn-tr scn-thead" role="row">${head}</div>
           <div class="scn-tbody" role="rowgroup">${body}</div>
         </div>
-        ${!_reorder && total ? (grouped ? groupFootHTML(total, ranked) : pagination(total, pages, ranked)) + bulkBar() : ''}
+        ${!_reorder && total ? (grouped ? groupFootHTML(total, ranked) : pagerHTML(total, _page, ranked ? 'successors' : 'role successors')) + bulkBar() : ''}
       </div>`;
 
     host.querySelectorAll('[data-gkey]').forEach(h => {
@@ -1639,12 +1641,7 @@
     });
 
     // Pagination
-    host.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { _page = +b.dataset.page; renderList(); host.scrollTop = 0; }));
-    const mb = host.querySelector('#scn-pg-mb'), pm = host.querySelector('#scn-pg-menu');
-    if (mb) {
-      mb.addEventListener('click', e => { e.stopPropagation(); const open = !pm.classList.contains('is-open'); pm.classList.toggle('is-open', open); mb.setAttribute('aria-expanded', String(open)); });
-      pm.querySelectorAll('[data-size]').forEach(o => o.addEventListener('click', () => { _pageSize = +o.dataset.size; _page = 1; renderList(); }));
-    }
+    wirePager(host, n => { _page = n; renderList(); host.scrollTop = 0; }, () => { _page = 1; renderList(); });
     const bab = host.querySelector('#scn-bab');
     if (bab) {
       const babXfer = bab.querySelector('#scn-bab-transfer');
@@ -1668,14 +1665,21 @@
     tbl.classList.toggle('can-scroll-right', ts.scrollWidth - ts.clientWidth - ts.scrollLeft > 1);
   }
 
-  function pagination(total, pages, ranked) {
-    const from = (_page - 1) * _pageSize + 1, to = Math.min(total, _page * _pageSize);
-    const noun = ranked ? 'successors' : 'role successors';
+  /* SDS Pagination — shared by every table in the panel: range · page numbers · items per page.
+     The page size is one setting across tables; each table keeps its own current page. */
+  function pageSlice(list, page) {
+    const pages = Math.max(1, Math.ceil(list.length / _pageSize));
+    const cur = Math.min(Math.max(1, page), pages);
+    return { cur, pages, rows: list.slice((cur - 1) * _pageSize, cur * _pageSize) };
+  }
+  function pagerHTML(total, page, noun) {
+    const pages = Math.max(1, Math.ceil(total / _pageSize));
+    const from = (page - 1) * _pageSize + 1, to = Math.min(total, page * _pageSize);
     let nums = [];
     if (pages <= 7) nums = Array.from({ length: pages }, (_, i) => i + 1);
     else {
       nums = [1];
-      const a = Math.max(2, _page - 1), b = Math.min(pages - 1, _page + 1);
+      const a = Math.max(2, page - 1), b = Math.min(pages - 1, page + 1);
       if (a > 2) nums.push('…');
       for (let i = a; i <= b; i++) nums.push(i);
       if (b < pages - 1) nums.push('…');
@@ -1683,22 +1687,31 @@
     }
     const btns = nums.map(n => n === '…'
       ? `<span class="scn-pg-gap" aria-hidden="true">…</span>`
-      : `<button type="button" class="scn-pg-btn ${n === _page ? 'is-current' : ''}" data-page="${n}" ${n === _page ? 'aria-current="page"' : ''} aria-label="Page ${n}">${n}</button>`).join('');
+      : `<button type="button" class="scn-pg-btn ${n === page ? 'is-current' : ''}" data-page="${n}" ${n === page ? 'aria-current="page"' : ''} aria-label="Page ${n}">${n}</button>`).join('');
     return `<nav class="scn-pg" aria-label="Pagination">
-      <div class="scn-pg-range">${from}–${to} of ${total} ${noun}</div>
+      <div class="scn-pg-range">${from}–${to} of ${total} ${total === 1 ? noun.replace(/s$/, '') : noun}</div>
       <div class="scn-pg-pages">
-        <button type="button" class="scn-pg-btn is-icon" ${_page > 1 ? `data-page="${_page - 1}"` : 'disabled'} aria-label="Previous page">${I.chevL}</button>
+        <button type="button" class="scn-pg-btn is-icon" ${page > 1 ? `data-page="${page - 1}"` : 'disabled'} aria-label="Previous page">${I.chevL}</button>
         ${btns}
-        <button type="button" class="scn-pg-btn is-icon" ${_page < pages ? `data-page="${_page + 1}"` : 'disabled'} aria-label="Next page">${I.chevR}</button>
+        <button type="button" class="scn-pg-btn is-icon" ${page < pages ? `data-page="${page + 1}"` : 'disabled'} aria-label="Next page">${I.chevR}</button>
       </div>
       <div class="scn-pg-size">
-        <button type="button" class="scn-pg-mb" id="scn-pg-mb" aria-haspopup="menu" aria-expanded="false">${_pageSize}${I.chevD}</button>
+        <button type="button" class="scn-pg-mb" aria-haspopup="menu" aria-expanded="false">${_pageSize}${I.chevD}</button>
         <span class="scn-pg-lbl">Items per page</span>
-        <div class="scn-menu scn-pg-menu" id="scn-pg-menu" role="menu">
-          ${[5, 10, 20].map(n => `<button type="button" class="scn-menu-item" role="menuitem" data-size="${n}"><span>${n}</span></button>`).join('')}
+        <div class="scn-menu scn-pg-menu" role="menu">
+          ${[5, 10, 20].map(n => `<button type="button" class="scn-menu-item ${n === _pageSize ? 'is-selected' : ''}" role="menuitemradio" aria-checked="${n === _pageSize}" data-size="${n}"><span>${n}</span></button>`).join('')}
         </div>
       </div>
     </nav>`;
+  }
+  /* onPage(n) — go to page n · onSize() — page size changed (go back to page 1) */
+  function wirePager(scope, onPage, onSize) {
+    const pg = scope.querySelector('.scn-pg'); if (!pg) return;
+    pg.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => onPage(+b.dataset.page)));
+    const mb = pg.querySelector('.scn-pg-mb'), pm = pg.querySelector('.scn-pg-menu');
+    if (!mb) return;
+    mb.addEventListener('click', e => { e.stopPropagation(); const open = !pm.classList.contains('is-open'); pm.classList.toggle('is-open', open); mb.setAttribute('aria-expanded', String(open)); });
+    pm.querySelectorAll('[data-size]').forEach(o => o.addEventListener('click', e => { e.stopPropagation(); _pageSize = +o.dataset.size; onSize(); }));
   }
 
   /* ── SDS hover/focus tooltips for any [data-tip] element ────────────────── */
@@ -2055,7 +2068,7 @@
     const linked = new Set(linkedNames);
     const items = (isGoal ? GOAL_CATALOG : COURSE_CATALOG).filter(it => !linked.has(it.name));   // already linked → not offered again
     const picked = new Set();
-    let q = '';
+    let q = '', page = 1, pageItems = [];
     const nest = document.getElementById('scn-nest');
     const plural = isGoal ? 'development goals' : 'courses';
     nest.innerHTML = `
@@ -2078,6 +2091,7 @@
             </div>
             <div class="scn-tbody" role="rowgroup" id="scn-nest-rows"></div>
           </div>
+          <div id="scn-nest-pg"></div>
         </div>
       </div>
       <div class="scn-foot scn-nest-foot">
@@ -2107,7 +2121,7 @@
       btn.dataset.tip = n ? `Filter · ${n} applied` : 'Filter';
       btn.innerHTML = I.filter + (n ? `<span class="scn-fbadge">${n > 99 ? '99+' : n}</span>` : '');
     }
-    function clearFilters() { QF.forEach(f => fsel[f.key].clear()); drawQf(); draw(); }
+    function clearFilters() { QF.forEach(f => fsel[f.key].clear()); page = 1; drawQf(); draw(); }
     function openFilterPanel() {
       hideTip();
       const stage = {}; QF.forEach(f => { stage[f.key] = new Set(fsel[f.key]); });
@@ -2150,13 +2164,13 @@
       fp.querySelector('#scn-fp-close').addEventListener('click', done);
       fp.querySelector('#scn-fp-q').addEventListener('input', e => { fq = e.target.value.trim().toLowerCase(); drawList(); });
       fp.querySelector('#scn-fp-clear').addEventListener('click', () => { QF.forEach(f => stage[f.key].clear()); drawList(); });
-      fp.querySelector('#scn-fp-apply').addEventListener('click', () => { QF.forEach(f => { fsel[f.key] = new Set(stage[f.key]); }); drawQf(); draw(); done(); });
+      fp.querySelector('#scn-fp-apply').addEventListener('click', () => { QF.forEach(f => { fsel[f.key] = new Set(stage[f.key]); }); page = 1; drawQf(); draw(); done(); });
       drawList();
       fp.querySelector('#scn-fp-q').focus();
     }
     nest.querySelector('#scn-fbtn')?.addEventListener('click', openFilterPanel);
     function sync() {
-      const open = visible().filter(it => !linked.has(it.name));
+      const open = pageItems.filter(it => !linked.has(it.name));
       const n = open.filter(it => picked.has(it.name)).length;
       all.setAttribute('aria-checked', !n ? 'false' : (n === open.length ? 'true' : 'mixed'));
       all.setAttribute('aria-disabled', String(!open.length));
@@ -2164,7 +2178,12 @@
       linkBtn.disabled = !picked.size;
     }
     function draw() {
-      const list = visible();
+      const found = visible();
+      const pg = pageSlice(found, page); page = pg.cur;
+      const list = pageItems = pg.rows;
+      const pgHost = nest.querySelector('#scn-nest-pg');
+      pgHost.innerHTML = found.length ? pagerHTML(found.length, page, plural) : '';
+      wirePager(pgHost, n => { page = n; draw(); nest.querySelector('.scn-nest-body').scrollTop = 0; }, () => { page = 1; draw(); });
       rowsEl.innerHTML = !items.length
         ? `<div class="scn-tbl-empty">${emptyState({ art: 'stack', title: `All ${plural} linked`, sub: `Every ${isGoal ? 'development goal' : 'course'} in the catalogue is already linked to this successor.` })}</div>`
         : list.length ? list.map(it => {
@@ -2184,7 +2203,7 @@
           : emptyState({ art: 'search', title: `No matches for “${esc(nest.querySelector('#scn-nest-q').value.trim())}”`, sub: 'Check spelling or try a broader term.', actions: [{ key: 'clearQ', label: 'Clear search' }] })}</div>`;
       wireEmpty(rowsEl, {
         clearF: () => clearFilters(),
-        clearQ: () => { q = ''; const inp = nest.querySelector('#scn-nest-q'); inp.value = ''; inp.focus(); draw(); }
+        clearQ: () => { q = ''; page = 1; const inp = nest.querySelector('#scn-nest-q'); inp.value = ''; inp.focus(); draw(); }
       });
       rowsEl.querySelectorAll('.scn-trow:not(.is-disabled)').forEach(row => {
         const cb = row.querySelector('.scn-row-cbx'), name = row.dataset.name;
@@ -2195,14 +2214,14 @@
       sync();
     }
     const flipAll = () => {
-      const open = visible().filter(it => !linked.has(it.name)); if (!open.length) return;
+      const open = pageItems.filter(it => !linked.has(it.name)); if (!open.length) return;
       const every = open.every(it => picked.has(it.name));
       open.forEach(it => every ? picked.delete(it.name) : picked.add(it.name));
       draw();
     };
     all.addEventListener('click', flipAll);
     all.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipAll(); } });
-    nest.querySelector('#scn-nest-q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); draw(); });
+    nest.querySelector('#scn-nest-q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); page = 1; draw(); });
     nest.querySelector('#scn-nest-back').addEventListener('click', () => closeNest());
     linkBtn.addEventListener('click', () => {
       if (!picked.size) return;
@@ -3125,7 +3144,9 @@
     const hay = r => (isPlans
       ? (r.kind === 'position' ? [r.title, r.key] : [r.owner.name, r.owner.id, r.owner.role])
       : [r.name, ...poolRoles(r)]).filter(Boolean).join(' ').toLowerCase();
-    const rows = q ? all.filter(r => hay(r).includes(q)) : all;
+    const found = q ? all.filter(r => hay(r).includes(q)) : all;
+    const pg = pageSlice(found, _toPage); _toPage = pg.cur;
+    const rows = pg.rows;
     const kebab = label => `<div class="scn-td scn-c-act">
         <button class="scn-card-kebab scn-tbl-edit" aria-label="Edit ${esc(label)}" data-tip="Edit">${I.edit}</button>
         <div class="scn-card-kebab-wrap"><button class="scn-card-kebab" aria-label="Actions for ${esc(label)}" data-tip="Actions">${I.kebab}</button></div>
@@ -3192,20 +3213,22 @@
             <div class="scn-tr scn-thead" role="row">${head}</div>
             <div class="scn-tbody" role="rowgroup">${rows.length ? rows.map(isPlans ? planRow : poolRow).join('') : (all.length ? noMatch : empty)}</div>
           </div>
+          ${found.length ? pagerHTML(found.length, _toPage, isPlans ? 'succession plans' : 'succession pools') : ''}
         </div>
       </div>`;
 
-    host.querySelectorAll('[data-to-group]').forEach(b => b.addEventListener('click', () => { if (_toGroup !== b.dataset.toGroup) _query = ''; _toGroup = b.dataset.toGroup; renderTab(); }));
+    host.querySelectorAll('[data-to-group]').forEach(b => b.addEventListener('click', () => { if (_toGroup !== b.dataset.toGroup) { _query = ''; _toPage = 1; } _toGroup = b.dataset.toGroup; renderTab(); }));
     const search = host.querySelector('#scn-search');
     if (search) search.addEventListener('input', e => {
-      _query = e.target.value; const pos = e.target.selectionStart;
+      _query = e.target.value; _toPage = 1; const pos = e.target.selectionStart;
       renderTab();   // re-render, then put the caret back where it was
       const s2 = document.getElementById('scn-search'); if (s2) { s2.focus(); s2.setSelectionRange(pos, pos); }
     });
     wireEmpty(host, {
       addTo: () => openAddToSuccession(isPlans ? 'plan' : 'pool'),
-      clear: () => { _query = ''; renderTab(); const s2 = document.getElementById('scn-search'); if (s2) s2.focus(); },
+      clear: () => { _query = ''; _toPage = 1; renderTab(); const s2 = document.getElementById('scn-search'); if (s2) s2.focus(); },
     });
+    wirePager(host, n => { _toPage = n; renderTab(); document.getElementById('scn-list').scrollTop = 0; }, () => { _toPage = 1; renderTab(); });
     const toAdd = host.querySelector('#scn-to-add'), toMenu = host.querySelector('#scn-to-add-menu');
     toAdd.addEventListener('click', e => { e.stopPropagation(); closeCardMenus(); toMenu.classList.toggle('is-open'); });
     toMenu.querySelectorAll('[data-to-add]').forEach(b => b.addEventListener('click', () => { toMenu.classList.remove('is-open'); openAddToSuccession(b.dataset.toAdd); }));
@@ -3750,7 +3773,9 @@
 
   function renderTalentPools(host) {
     hideTip();
-    const rows = talentPoolsFor(_emp).slice().sort((a, b) => a.name.localeCompare(b.name));
+    const allTp = talentPoolsFor(_emp).slice().sort((a, b) => a.name.localeCompare(b.name));
+    const pg = pageSlice(allTp, _tpPage); _tpPage = pg.cur;
+    const rows = pg.rows;
     const nominate = _access === 'nominate';
     const rowHTML = r => `<div class="scn-tr scn-trow" role="row" data-key="${esc(r.key)}">
         <div class="scn-td scn-c-emp"><div class="scn-td-main">
@@ -3775,6 +3800,7 @@
             <div class="scn-tr scn-thead" role="row"><div class="scn-th">Talent pool</div><div class="scn-th">Readiness</div><div class="scn-th">Achievement %</div><div class="scn-th">Added on</div><div class="scn-th scn-c-act">Action</div></div>
             <div class="scn-tbody" role="rowgroup">${rows.length ? rows.map(rowHTML).join('') : empty}</div>
           </div>
+          ${allTp.length ? pagerHTML(allTp.length, _tpPage, 'talent pools') : ''}
         </div>
       </div>`;
     /* Add button sits at the right end of the employee (avatar) row */
@@ -3783,6 +3809,7 @@
     empRow.insertAdjacentHTML('beforeend', `<div class="scn-emp-act"><button class="scn-btn-primary scn-btn-ic" id="scn-tp-add">${I.plus}<span>Nominate</span></button></div>`);
     empRow.querySelector('#scn-tp-add').addEventListener('click', e => { e.stopPropagation(); closeCardMenus(); openAddToTalentPool(); });
     wireEmpty(host, { addTp: () => { closeCardMenus(); openAddToTalentPool(); } });
+    wirePager(host, n => { _tpPage = n; renderTab(); document.getElementById('scn-list').scrollTop = 0; }, () => { _tpPage = 1; renderTab(); });
     host.querySelectorAll('.scn-trow').forEach(el => {
       const r = rows.find(x => x.key === el.dataset.key); if (!r) return;
       el.querySelector('.scn-tbl-edit').addEventListener('click', e => {
@@ -4018,22 +4045,27 @@
              <div class="scn-td">${chip(m.readiness)}</div>
              <div class="scn-td">${relationOf(m) ? esc(relationOf(m)) : '—'}</div>
              <div class="scn-td"><span class="scn-td-ellip" title="${esc(poolOf(m))}">${esc(poolOf(m))}</span></div>`;
+        let xPage = 1;
+        const drawX = () => {
+        const pg = pageSlice(chosen, xPage); xPage = pg.cur;
         prev.innerHTML = `<div class="scn-dsection-title">Select ${ranked ? 'successors' : 'role successors'} to transfer</div>
           <div class="scn-tbl scn-tbl--xfer ${ranked ? '' : 'is-unranked'}" role="table" aria-label="${ranked ? 'Successors' : 'Role successors'} of ${esc(srcEmp.name)}">
             <div class="scn-tscroll">
               <div class="scn-tr scn-thead" role="row"><div class="scn-th scn-c-cb"><span class="scn-row-cbx scn-xf-all" role="checkbox" aria-checked="false" tabindex="0" aria-label="Select all">${cbx}</span></div>${head}</div>
-              <div class="scn-tbody" role="rowgroup">${chosen.map(m => `
+              <div class="scn-tbody" role="rowgroup">${pg.rows.map(m => `
                 <div class="scn-tr scn-trow" role="row" data-id="${esc(m.id)}">
                   <div class="scn-td scn-c-cb"><span class="scn-row-cbx" role="checkbox" aria-checked="false" tabindex="0" aria-label="Select ${esc(m.name)}">${cbx}</span></div>
                   ${cells(m)}
                 </div>`).join('')}</div>
             </div>
+            ${pagerHTML(chosen.length, xPage, ranked ? 'successors' : 'role successors')}
           </div>`;
         const allEl = prev.querySelector('.scn-xf-all');
         const rows = [...prev.querySelectorAll('.scn-trow')];
         const syncAll = () => {
           rows.forEach(r => { const on = picked.has(r.dataset.id); r.classList.toggle('is-selected', on); r.querySelector('.scn-row-cbx').setAttribute('aria-checked', String(on)); });
-          allEl.setAttribute('aria-checked', picked.size === 0 ? 'false' : (picked.size === rows.length ? 'true' : 'mixed'));
+          const nOn = rows.filter(r => picked.has(r.dataset.id)).length;
+          allEl.setAttribute('aria-checked', nOn === 0 ? 'false' : (nOn === rows.length ? 'true' : 'mixed'));
           syncCount();
         };
         const onKey = fn => e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fn(); } };
@@ -4047,10 +4079,14 @@
           nm.addEventListener('click', e => { e.stopPropagation(); showDetail(); });
           nm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); showDetail(); } });
         });
-        const flipAll = () => { if (picked.size === rows.length) picked.clear(); else rows.forEach(r => picked.add(r.dataset.id)); syncAll(); };
+        const flipAll = () => { const every = rows.every(r => picked.has(r.dataset.id)); rows.forEach(r => every ? picked.delete(r.dataset.id) : picked.add(r.dataset.id)); syncAll(); };
         allEl.addEventListener('click', flipAll);
         allEl.addEventListener('keydown', onKey(flipAll));
+        syncAll();
+        wirePager(prev, n => { xPage = n; drawX(); }, () => { xPage = 1; drawX(); });
         bindTips(prev);
+        };
+        drawX();
       }));
       confirm.addEventListener('click', () => {
         if (!srcId) { toast('Select an employee to transfer from', 'error'); return; }
