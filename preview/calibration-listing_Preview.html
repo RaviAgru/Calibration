@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Active Calibration Processes — SDS Preview</title>
+<style>
+/* ── SDS Font Faces ─────────────────────────────────────── */
+@font-face {
+  font-family: 'DarwinSans'; font-weight: 300 400; font-style: normal; font-display: swap;
+  src: url('../fonts/DarwinSans-Book.otf') format('opentype');
+}
+@font-face {
+  font-family: 'DarwinSans'; font-weight: 500; font-style: normal; font-display: swap;
+  src: url('../fonts/DarwinSans-Medium.otf') format('opentype');
+}
+@font-face {
+  font-family: 'DarwinSans'; font-weight: 700; font-style: normal; font-display: swap;
+  src: url('../fonts/DarwinSans-Bold.otf') format('opentype');
+}
+
+/* ── SDS Token Block ─────────────────────────────────────── */
+:root {
+  /* Typography — composite tokens split into triplets */
+  --sds-body-m-medium-font-size:   14px;
+  --sds-body-m-medium-font-weight: 500;
+  --sds-body-m-medium-line-height: 18px;
+  --sds-body-m-book-font-size:     14px;
+  --sds-body-m-book-font-weight:   400;
+  --sds-body-m-book-line-height:   18px;
+  --sds-body-s-medium-font-size:   12px;
+  --sds-body-s-medium-font-weight: 500;
+  --sds-body-s-medium-line-height: 16px;
+  --sds-body-s-book-font-size:     12px;
+  --sds-body-s-book-font-weight:   400;
+  --sds-body-s-book-line-height:   16px;
+  --sds-title-xxs-bold-font-size:  16px;
+  --sds-title-xxs-bold-font-weight:700;
+  --sds-title-xxs-bold-line-height:20px;
+  --sds-title-xs-bold-font-size:   20px;
+  --sds-title-xs-bold-font-weight: 700;
+  --sds-title-xs-bold-line-height: 24px;
+  --sds-caption-medium-font-size:  10px;
+  --sds-caption-medium-font-weight:500;
+  --sds-caption-medium-line-height:14px;
+
+  /* Background */
+  --sds-bg-primary-active:          #202020;
+  --sds-bg-primary-hover:           #4d4d4d;
+  --sds-bg-primary-disabled:        #e9e9e9;
+  --sds-bg-neutralWhite-default:    #ffffff;
+  --sds-bg-neutralGrey-light1:      #fbfbfb;
+  --sds-bg-neutralGrey-light2:      #f6f6f6;
+  --sds-bg-neutralGrey-light3:      #f2f2f2;
+  --sds-bg-neutralGrey-hover:       #e9e9e9;
+  --sds-bg-neutralGrey-default:     #d2d2d2;
+  --sds-bg-neutralBlue-light1:      #f5faff;
+  --sds-bg-neutralBlue-default:     #d9efff;
+  --sds-bg-neutralBlue-active:      #0183ff;
+  --sds-bg-feedback-successLow:     #e5f6ee;
+  --sds-bg-feedback-successHigh:    #00a251;
+  --sds-bg-feedback-errorLow:       #ffe9e9;
+  --sds-bg-feedback-errorHigh:      #ff2323;
+  --sds-bg-feedback-warningLow:     #fff7e5;
+  --sds-bg-feedback-warningHigh:    #ffad0d;
+  --sds-bg-feedback-infoLow:        #d0ebff;
+
+  /* Border */
+  --sds-border-primary-default:      #a6a6a6;
+  --sds-border-primary-subtle:       #e9e9e9;
+  --sds-border-neutralGrey-light2:   #e9e9e9;
+  --sds-border-neutralGrey-light3:   #d2d2d2;
+  --sds-border-neutralGrey-hover:    #797979;
+  --sds-border-neutralBlue-active:   #0183ff;
+  --sds-border-feedback-successMid:  #99dab9;
+  --sds-border-feedback-warningMid:  #ffdf9e;
+  --sds-border-feedback-errorMid:    #ffa7a7;
+  --sds-border-feedback-infoMid:     #8bc1ff;
+
+  /* Text */
+  --sds-text-neutral-title:          #202020;
+  --sds-text-neutral-label:          #4d4d4d;
+  --sds-text-neutral-body:           #202020;
+  --sds-text-neutral-ghost:          #797979;
+  --sds-text-neutral-disabled:       #a6a6a6;
+  --sds-text-neutralBlue-active:     #0183ff;
+  --sds-text-feedback-error:         #ff2323;
+  --sds-text-feedback-success:       #00a251;
+  --sds-text-feedback-warning:       #ffad0d;
+
+  /* Icon */
+  --sds-icon-neutral-default: #797979;
+  --sds-icon-neutral-hover:   #202020;
+
+  /* Spacing */
+  --sds-gap-4:4px; --sds-gap-6:6px; --sds-gap-8:8px;
+  --sds-gap-12:12px; --sds-gap-16:16px; --sds-gap-20:20px; --sds-gap-24:24px;
+  --sds-padding-4:4px; --sds-padding-6:6px; --sds-padding-8:8px;
+  --sds-padding-12:12px; --sds-padding-16:16px; --sds-padding-20:20px;
+  --sds-padding-24:24px; --sds-padding-28:28px;
+
+  /* Border radius */
+  --sds-border-radius-2:    2px;
+  --sds-border-radius-4:    4px;
+  --sds-border-radius-8:    8px;
+  --sds-border-radius-24:   24px;
+  --sds-border-radius-full: 999px;
+
+  /* Layout */
+  --sds-global-header-height: 56px;
+  --sds-sub-nav-height:       48px;
+}
+
+/* ── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body {
+  font-family: 'DarwinSans', 'Segoe UI', sans-serif;
+  background: var(--sds-bg-neutralGrey-light2);
+  color: var(--sds-text-neutral-body);
+  font-size: var(--sds-body-m-book-font-size);
+  font-weight: var(--sds-body-m-book-font-weight);
+  line-height: var(--sds-body-m-book-line-height);
+}
+a { text-decoration: none; color: inherit; }
+
+/* ── SDS Global Header ─────────────────────────────────── */
+.sds-global-header {
+  position: sticky; top: 0; z-index: 40;
+  height: var(--sds-global-header-height);
+  background: var(--sds-bg-neutralWhite-default);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-24);
+  padding: 0 var(--sds-padding-24);
+}
+.sds-app-switcher {
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.sds-app-switcher-img { height: 20px; width: auto; display: block; }
+.sds-brand {
+  display: flex; align-items: center; gap: var(--sds-gap-4);
+  font-weight: 700;
+  font-size: var(--sds-title-xs-bold-font-size);
+}
+.sds-brand-mark {
+  width: 24px; height: 24px;
+  border-radius: var(--sds-border-radius-4);
+  border: 2px solid var(--sds-bg-neutralBlue-active);
+  color: var(--sds-text-neutralBlue-active);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900;
+}
+.sds-brand-text { color: var(--sds-text-neutral-title); }
+.sds-brand-text .accent { color: var(--sds-text-neutralBlue-active); }
+.sds-brand-img { height: 28px; width: auto; display: block; }
+
+.sds-global-search {
+  flex: 1; max-width: 480px;
+  height: 40px;
+  border: 1px solid var(--sds-border-primary-default);
+  border-radius: var(--sds-border-radius-full);
+  background: var(--sds-bg-neutralWhite-default);
+  display: flex; align-items: center; gap: var(--sds-gap-8);
+  padding: 0 var(--sds-padding-16);
+}
+.sds-global-search input {
+  flex: 1; border: none; outline: none;
+  font-family: inherit;
+  font-size: var(--sds-body-m-book-font-size);
+  background: transparent;
+  color: var(--sds-text-neutral-body);
+}
+.sds-global-search input::placeholder { color: var(--sds-text-neutral-ghost); }
+.sds-global-search svg { color: var(--sds-icon-neutral-default); }
+
+.sds-header-actions { display: flex; align-items: center; gap: var(--sds-gap-20); margin-left: auto; }
+.sds-icon-btn {
+  position: relative;
+  color: var(--sds-icon-neutral-default);
+  background: transparent; border: none; cursor: pointer;
+}
+.sds-icon-btn:hover { color: var(--sds-icon-neutral-hover); }
+.sds-count-badge {
+  position: absolute; top: -4px; right: -6px;
+  min-width: 14px; height: 14px;
+  background: var(--sds-bg-feedback-errorHigh);
+  color: var(--sds-bg-neutralWhite-default);
+  border-radius: var(--sds-border-radius-24);
+  padding: 0 var(--sds-padding-4);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: var(--sds-caption-medium-font-size);
+  font-weight: var(--sds-caption-medium-font-weight);
+  line-height: var(--sds-caption-medium-line-height);
+  border: 1.5px solid var(--sds-bg-neutralWhite-default);
+}
+.sds-avatar {
+  width: 32px; height: 32px; border-radius: var(--sds-border-radius-full);
+  background: linear-gradient(135deg, #0183ff 0%, #0052c5 100%);
+  background-image: url('https://i.pravatar.cc/64?img=44');
+  background-size: cover; background-position: center;
+  cursor: pointer;
+}
+
+/* ── Sub-nav (module tabs) ─────────────────────────────── */
+.sub-nav {
+  position: sticky; top: var(--sds-global-header-height, 56px); z-index: 39;
+  height: var(--sds-sub-nav-height);
+  background: var(--sds-bg-primary-active);
+  display: flex; align-items: stretch;
+  padding: 0 var(--sds-padding-24);
+}
+.sub-nav-link {
+  display: flex; align-items: center;
+  padding: 0 var(--sds-padding-20);
+  color: rgba(255,255,255,0.62);
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  line-height: var(--sds-body-m-medium-line-height);
+  position: relative; cursor: pointer;
+}
+.sub-nav-link:hover { color: var(--sds-bg-neutralWhite-default); }
+.sub-nav-link.is-active {
+  color: var(--sds-bg-neutralWhite-default);
+}
+.sub-nav-link.is-active::after {
+  content: ''; position: absolute; left: var(--sds-padding-20); right: var(--sds-padding-20);
+  bottom: 0; height: 3px;
+  background: var(--sds-bg-neutralBlue-active);
+}
+
+/* ── Page wrapper ─────────────────────────────────────── */
+.page {
+  /* Light-grey canvas so the white table / cards stand out with more contrast */
+  background: var(--sds-bg-neutralGrey-light2);
+  padding: var(--sds-padding-24);
+}
+/* [SDS: Page Header — node-id=37473-80876]
+ * 48px bar · white bg · bottom border light2 · padding-left 32 · padding-right 30
+ * Left: page title (title-xxs-bold) · Right: actions
+ */
+.sds-page-header {
+  position: sticky; top: calc(var(--sds-global-header-height, 56px) + var(--sds-sub-nav-height, 44px)); z-index: 38;
+  display: flex; align-items: center; justify-content: space-between;
+  height: var(--sds-size-48, 48px);
+  padding: 0 30px 0 32px;
+  background: var(--sds-bg-neutralWhite-default);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+}
+.sds-page-header__title {
+  font-family: var(--sds-font-family-darwin-sans);
+  font-size: var(--sds-title-xxs-bold-font-size, 16px);
+  font-weight: var(--sds-title-xxs-bold-font-weight, 700);
+  line-height: var(--sds-title-xxs-bold-line-height, 24px);
+  color: var(--sds-text-neutral-title);
+}
+.sds-page-header__actions { display: flex; align-items: center; gap: var(--sds-gap-8); }
+
+/* ── SDS Buttons ──────────────────────────────────────── */
+.sds-btn-primary {
+  height: 32px;
+  padding: 0 var(--sds-padding-16);
+  border: none;
+  border-radius: var(--sds-border-radius-4);
+  background: var(--sds-bg-primary-active);
+  color: var(--sds-bg-neutralWhite-default);
+  font-family: inherit;
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  line-height: var(--sds-body-m-medium-line-height);
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--sds-gap-6);
+}
+.sds-btn-primary:hover { background: var(--sds-bg-primary-hover); }
+
+.sds-btn-secondary {
+  height: 32px;
+  padding: 0 var(--sds-padding-12);
+  border: 1px solid var(--sds-border-primary-default);
+  border-radius: var(--sds-border-radius-4);
+  background: var(--sds-bg-neutralWhite-default);
+  color: var(--sds-text-neutral-label);
+  font-family: inherit;
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--sds-gap-6);
+}
+.sds-btn-secondary:hover {
+  background: var(--sds-bg-neutralGrey-hover);
+  border-color: var(--sds-border-neutralGrey-hover);
+}
+.sds-btn-icon {
+  width: 32px; height: 32px;
+  border: 1px solid var(--sds-border-primary-default);
+  border-radius: var(--sds-border-radius-4);
+  background: var(--sds-bg-neutralWhite-default);
+  color: var(--sds-icon-neutral-default);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.sds-btn-icon:hover { background: var(--sds-bg-neutralGrey-hover); color: var(--sds-icon-neutral-hover); }
+
+/* ── Toolbar ──────────────────────────────────────────── */
+.toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: var(--sds-padding-16);
+  gap: var(--sds-gap-12);
+}
+.sds-input {
+  height: 32px;
+  padding: 0 var(--sds-padding-8);
+  border: 1px solid var(--sds-border-primary-default);
+  border-radius: var(--sds-border-radius-4);
+  background: var(--sds-bg-neutralWhite-default);
+  color: var(--sds-text-neutral-body);
+  font-family: inherit;
+  font-size: var(--sds-body-m-book-font-size);
+  font-weight: var(--sds-body-m-book-font-weight);
+  width: 100%;
+  outline: none;
+}
+.sds-input::placeholder { color: var(--sds-text-neutral-ghost); }
+.sds-input:focus {
+  border-color: var(--sds-border-neutralBlue-active);
+  box-shadow: 0 0 0 1px var(--sds-border-neutralBlue-active);
+}
+.search-wrap { position: relative; width: 280px; }
+.search-wrap .sds-input { padding-right: var(--sds-padding-28); }
+.search-wrap svg {
+  position: absolute; right: var(--sds-padding-8); top: 50%;
+  transform: translateY(-50%);
+  color: var(--sds-icon-neutral-default);
+  pointer-events: none;
+}
+.toolbar-actions { display: flex; gap: var(--sds-gap-8); }
+
+/* ── SDS Table ────────────────────────────────────────── */
+.sds-table-wrap {
+  border: 1px solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-8);
+  overflow: hidden;
+  background: var(--sds-bg-neutralWhite-default);
+}
+.sds-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.sds-table thead th {
+  background: var(--sds-bg-neutralBlue-light1);
+  text-align: left;
+  padding: var(--sds-padding-12) var(--sds-padding-16);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+  white-space: nowrap;
+  color: var(--sds-text-neutral-title);
+  font-size: var(--sds-body-s-medium-font-size);
+  font-weight: var(--sds-body-s-medium-font-weight);
+  line-height: var(--sds-body-s-medium-line-height);
+}
+.sds-table tbody td {
+  padding: var(--sds-padding-16);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+  vertical-align: middle;
+  color: var(--sds-text-neutral-body);
+  font-size: var(--sds-body-m-book-font-size);
+  font-weight: var(--sds-body-m-book-font-weight);
+  line-height: var(--sds-body-m-book-line-height);
+}
+.sds-table tbody tr:last-child td { border-bottom: none; }
+.sds-table tbody tr { cursor: pointer; transition: background 0.15s; }
+.sds-table tbody tr:hover { background: var(--sds-bg-neutralBlue-light1); }
+
+.process-name {
+  color: var(--sds-text-neutralBlue-active);
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  cursor: pointer;
+}
+.process-name:hover { text-decoration: underline; }
+.process-meta {
+  display: flex; align-items: center; gap: var(--sds-gap-4);
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+  margin-top: var(--sds-gap-4);
+}
+.process-meta svg { color: var(--sds-icon-neutral-default); }
+
+/* ── SDS Badge (Status) ───────────────────────────────── */
+.sds-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 24px;
+  padding: 0 var(--sds-padding-8);
+  border-radius: var(--sds-border-radius-24);
+  font-size: var(--sds-body-s-book-font-size);
+  font-weight: var(--sds-body-s-book-font-weight);
+  line-height: var(--sds-body-s-book-line-height);
+  border: 1px solid transparent;
+}
+.sds-badge--neutral {
+  background: var(--sds-bg-neutralGrey-light3);
+  color: var(--sds-text-neutral-label);
+  border-color: var(--sds-border-neutralGrey-light3);
+}
+.sds-badge--warning {
+  background: var(--sds-bg-feedback-warningLow);
+  color: var(--sds-text-feedback-warning);
+  border-color: var(--sds-border-feedback-warningMid);
+}
+.sds-badge--success {
+  background: var(--sds-bg-feedback-successLow);
+  color: var(--sds-text-feedback-success);
+  border-color: var(--sds-border-feedback-successMid);
+}
+.sds-badge--error {
+  background: var(--sds-bg-feedback-errorLow);
+  color: var(--sds-text-feedback-error);
+  border-color: var(--sds-border-feedback-errorMid);
+}
+.sds-badge--info {
+  background: var(--sds-bg-feedback-infoLow);
+  color: var(--sds-text-neutralBlue-active);
+  border-color: var(--sds-border-feedback-infoMid);
+}
+
+/* [SDS: Status Tag — node-id=6673-105785]
+ * Left-border-only style for workflow states (Draft / In Progress / Approved / Pending / Rejected).
+ * Distinct from Badge: Badge = categorisation; Status Tag = workflow state.
+ */
+/* SDS Status Primary — canonical spec (StatusPrimary.css) — tinted bg + colored left border */
+.sds-status-tag {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--sds-padding-2, 2px);
+  border: 0;
+  border-left: 3px solid var(--sds-border-neutralGrey-default, #a6a6a6);
+  border-radius: var(--sds-border-radius-4, 4px);
+  padding: var(--sds-padding-4, 4px) var(--sds-padding-8, 8px);
+  min-height: var(--sds-size-24, 24px);
+  font-family: var(--sds-font-family-darwin-sans, 'Darwin Sans', Arial, sans-serif);
+  font-size: var(--sds-body-m-book-font-size, 14px);
+  font-weight: var(--sds-body-m-book-font-weight, 400);
+  line-height: var(--sds-body-m-book-line-height, 18px);
+  color: var(--sds-text-neutral-title, #131313);
+  white-space: nowrap; vertical-align: middle;
+  background: var(--sds-bg-neutralGrey-light1, #f0f0f0);
+}
+.sds-status-tag--success {
+  background: var(--sds-bg-feedback-successLow, #e5f6ee);
+  border-left-color: var(--sds-bg-feedback-successHigh, #00a251);
+}
+.sds-status-tag--warning {
+  background: var(--sds-bg-feedback-warningLow, #fff7e5);
+  border-left-color: var(--sds-bg-feedback-warningHigh, #ffad0d);
+}
+.sds-status-tag--error {
+  background: var(--sds-bg-feedback-errorLow, #ffe9e9);
+  border-left-color: var(--sds-bg-feedback-errorHigh, #ff2323);
+}
+.sds-status-tag--info {
+  background: var(--sds-bg-feedback-infoLow, #d0ebff);
+  border-left-color: var(--sds-border-neutralBlue-active, #0183ff);
+}
+.sds-status-tag--neutral {
+  background: var(--sds-bg-neutralGrey-light1, #f0f0f0);
+  border-left-color: var(--sds-border-neutralGrey-default, #a6a6a6);
+}
+
+/* ── Progress (Total Users) ───────────────────────────── */
+.progress-cell { min-width: 180px; }
+.progress-text {
+  display: flex; align-items: center; gap: var(--sds-gap-6);
+  color: var(--sds-text-neutral-title);
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  white-space: nowrap;
+}
+/* SDS Information-Circle — outlined info SVG icon, used for inline tooltips */
+.info-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px;
+  color: var(--sds-icon-neutral-default);
+  cursor: help; position: relative;
+  vertical-align: middle;
+}
+.info-icon:hover { color: var(--sds-text-neutralBlue-active); }
+.info-icon svg { width: 14px; height: 14px; display: block; }
+/* [SDS: Tooltip — node-id=6673-100376] White-card visual with side pointer.
+ * Universal pattern: any element with a [data-tooltip] attribute gets the SDS Tooltip on hover/focus.
+ * Default placement: right of trigger with a left-pointing caret.
+ * Placement modifiers: data-tooltip-placement="bottom" | "top" | "left".
+ */
+[data-tooltip] { position: relative; }
+[data-tooltip]:hover::before,
+[data-tooltip]:focus::before,
+[data-tooltip]:focus-visible::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  /* Default = right of trigger */
+  left: calc(100% + 14px); top: 50%;
+  transform: translateY(-50%);
+  background: var(--sds-bg-neutralWhite-default);
+  color: var(--sds-text-neutral-body);
+  font-size: var(--sds-body-s-book-font-size);
+  font-weight: var(--sds-body-s-book-font-weight);
+  line-height: 1.55;
+  padding: var(--sds-padding-12) var(--sds-padding-16);
+  border-radius: 12px;
+  max-width: 320px; min-width: 200px;
+  white-space: normal; text-align: left;
+  z-index: 400; pointer-events: none; font-style: normal;
+  box-shadow: 0 8px 24px rgba(32, 32, 32, 0.14), 0 2px 6px rgba(32, 32, 32, 0.06);
+  animation: sds-tooltip-fade 0.15s ease;
+}
+[data-tooltip]:hover::after,
+[data-tooltip]:focus::after,
+[data-tooltip]:focus-visible::after {
+  content: '';
+  position: absolute;
+  /* Triangle box hangs off the trigger's right edge; visible white tip points LEFT into the gap between trigger and card. */
+  left: 100%; top: 50%;
+  transform: translateY(-50%);
+  width: 0; height: 0;
+  border: 7px solid transparent;
+  border-right-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(-1px 1px 1px rgba(32, 32, 32, 0.10));
+  pointer-events: none;
+  animation: sds-tooltip-fade 0.15s ease;
+  z-index: 401;
+}
+@keyframes sds-tooltip-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Placement: bottom (card below trigger, caret on top of card pointing up) */
+[data-tooltip][data-tooltip-placement="bottom"]:hover::before,
+[data-tooltip][data-tooltip-placement="bottom"]:focus::before,
+[data-tooltip][data-tooltip-placement="bottom"]:focus-visible::before {
+  left: 50%; top: calc(100% + 14px);
+  transform: translateX(-50%);
+}
+[data-tooltip][data-tooltip-placement="bottom"]:hover::after,
+[data-tooltip][data-tooltip-placement="bottom"]:focus::after,
+[data-tooltip][data-tooltip-placement="bottom"]:focus-visible::after {
+  left: 50%; top: 100%;
+  transform: translateX(-50%);
+  border-right-color: transparent;
+  border-bottom-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(0 -1px 1px rgba(32, 32, 32, 0.10));
+}
+
+/* Placement: top (card above trigger, caret on bottom of card pointing down) */
+[data-tooltip][data-tooltip-placement="top"]:hover::before,
+[data-tooltip][data-tooltip-placement="top"]:focus::before,
+[data-tooltip][data-tooltip-placement="top"]:focus-visible::before {
+  left: 50%; top: auto; bottom: calc(100% + 14px);
+  transform: translateX(-50%);
+}
+[data-tooltip][data-tooltip-placement="top"]:hover::after,
+[data-tooltip][data-tooltip-placement="top"]:focus::after,
+[data-tooltip][data-tooltip-placement="top"]:focus-visible::after {
+  left: 50%; top: auto; bottom: 100%;
+  transform: translateX(-50%);
+  border-right-color: transparent;
+  border-top-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(0 1px 1px rgba(32, 32, 32, 0.10));
+}
+
+/* Placement: left (card left of trigger, caret on right of card pointing right) */
+[data-tooltip][data-tooltip-placement="left"]:hover::before,
+[data-tooltip][data-tooltip-placement="left"]:focus::before,
+[data-tooltip][data-tooltip-placement="left"]:focus-visible::before {
+  left: auto; right: calc(100% + 14px); top: 50%;
+  transform: translateY(-50%);
+}
+[data-tooltip][data-tooltip-placement="left"]:hover::after,
+[data-tooltip][data-tooltip-placement="left"]:focus::after,
+[data-tooltip][data-tooltip-placement="left"]:focus-visible::after {
+  left: auto; right: 100%; top: 50%;
+  transform: translateY(-50%);
+  border-right-color: transparent;
+  border-left-color: var(--sds-bg-neutralWhite-default);
+  filter: drop-shadow(1px 0 1px rgba(32, 32, 32, 0.10));
+}
+.progress-bar {
+  margin-top: var(--sds-gap-6);
+  height: 3px;
+  background: var(--sds-bg-neutralGrey-hover);
+  border-radius: var(--sds-border-radius-2);
+  overflow: hidden;
+  width: 140px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sds-bg-neutralBlue-active);
+  border-radius: var(--sds-border-radius-2);
+  transition: width 0.3s;
+}
+.progress-fill.is-done { background: var(--sds-bg-feedback-successHigh); }
+
+/* ── Total Users: 3-shade segmented bar ──
+   track (.progress-bar bg, #e9e9e9) = awaiting L1 rating · dark grey = added,
+   pending calibration · green = calibrated. */
+.progress-bar--seg { display: flex; }
+.progress-seg { height: 100%; }
+.progress-seg--cal { background: var(--sds-bg-feedback-successHigh); }
+.progress-seg--add { background: var(--sds-text-neutral-ghost); }
+
+/* breakdown legend (used inside the Total Users popover + lobby tooltip) */
+.tu-legend { display: flex; flex-direction: column; gap: var(--sds-gap-8); }
+.tu-leg-row { display: flex; align-items: center; gap: var(--sds-gap-8); font-size: var(--sds-body-s-book-font-size); }
+.tu-dot { width: 10px; height: 10px; border-radius: var(--sds-border-radius-2); flex: 0 0 auto; }
+.tu-dot--cal  { background: var(--sds-bg-feedback-successHigh); }
+.tu-dot--add  { background: var(--sds-text-neutral-ghost); }
+.tu-dot--none { background: var(--sds-bg-neutralGrey-hover); border: 1px solid var(--sds-border-neutralGrey-light2); }
+.tu-leg-row { align-items: flex-start; }
+.tu-dot { margin-top: 3px; }
+.tu-leg-name { flex: 1; min-width: 0; color: var(--sds-text-neutral-body); }
+.tu-leg-sub { display: block; font-size: 11px; color: var(--sds-text-feedback-warning, #ffad0d); margin-top: 2px; }
+.tu-count { font-weight: var(--sds-body-s-medium-font-weight); color: var(--sds-text-neutral-title); }
+.managers-popover .mp-breakdown:not(:last-child) { padding-bottom: var(--sds-padding-16); margin-bottom: var(--sds-padding-16); border-bottom: 1px solid var(--sds-border-neutralGrey-light2); }
+/* "Total eligible" header on top of the Total Users popover */
+.managers-popover .mp-eligible { display: flex; align-items: center; justify-content: space-between; gap: var(--sds-gap-12); padding-bottom: var(--sds-padding-12); margin-bottom: var(--sds-padding-12); border-bottom: 1px solid var(--sds-border-neutralGrey-light2); }
+.managers-popover .mp-eligible-label { color: var(--sds-text-neutral-ghost); font-size: var(--sds-body-s-book-font-size); }
+.managers-popover .mp-eligible-count { color: var(--sds-text-neutral-title); font-weight: var(--sds-body-m-medium-font-weight); font-size: var(--sds-body-m-medium-font-size); }
+
+.lobby-count {
+  display: flex; align-items: center; gap: var(--sds-gap-8);
+  color: var(--sds-text-neutral-title);
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  white-space: nowrap;
+}
+.lobby-count .sds-badge { white-space: nowrap; }
+
+/* ── Deviation (sparkline) — 🚩 SDS Gap #2 ───────────── */
+.deviation-cell { display: flex; align-items: center; gap: var(--sds-gap-8); }
+.deviation-val {
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  color: var(--sds-text-neutral-title);
+}
+/* Deviation % numbers stay neutral/black — tier is conveyed by the sparkline, not color */
+.deviation-val.green,
+.deviation-val.amber,
+.deviation-val.red { color: var(--sds-text-neutral-title); }
+.deviation-empty {
+  color: var(--sds-text-neutral-ghost);
+  display: inline-flex; align-items: center; gap: var(--sds-gap-4);
+  font-size: var(--sds-body-m-book-font-size);
+}
+
+/* [L14] Pre-work readiness — state-aware replacement when cycle has no deviation yet */
+.pre-work-cell { display: flex; flex-direction: column; gap: var(--sds-gap-4); }
+.pre-work-text {
+  display: inline-flex; align-items: center; gap: var(--sds-gap-6);
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+}
+.pre-work-text .pct {
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+}
+.pre-work-text .pct.tier-low  { color: var(--sds-text-feedback-error); }
+.pre-work-text .pct.tier-mid  { color: var(--sds-text-feedback-warning); }
+.pre-work-text .pct.tier-high { color: var(--sds-text-feedback-success); }
+.pre-work-bar {
+  height: 3px;
+  background: var(--sds-bg-neutralGrey-hover);
+  border-radius: var(--sds-border-radius-2);
+  overflow: hidden;
+  width: 140px;
+}
+.pre-work-bar-fill { height: 100%; border-radius: var(--sds-border-radius-2); transition: width 0.3s; }
+.pre-work-bar-fill.tier-low  { background: var(--sds-bg-feedback-errorHigh); }
+.pre-work-bar-fill.tier-mid  { background: var(--sds-bg-feedback-warningHigh); }
+.pre-work-bar-fill.tier-high { background: var(--sds-bg-feedback-successHigh); }
+
+/* ── Anomalies cell ──────────────────────────────────── */
+.anomalies-cell { display: flex; align-items: center; gap: var(--sds-gap-6); }
+.warn-icon { color: var(--sds-bg-feedback-warningHigh); }
+.anomaly-count {
+  color: var(--sds-text-neutral-title);
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+}
+
+/* [L13] Anomaly severity tier chip — replaces the flat warn-icon + count */
+.anomaly-chip {
+  display: inline-flex; align-items: center; gap: var(--sds-gap-6);
+  padding: 2px var(--sds-padding-8);
+  border-radius: var(--sds-border-radius-24);
+  font-size: var(--sds-body-s-medium-font-size);
+  font-weight: var(--sds-body-s-medium-font-weight);
+  line-height: var(--sds-body-s-medium-line-height);
+  border: 1px solid;
+  cursor: help;
+  white-space: nowrap;
+}
+.anomaly-chip .sev-dot { width: 6px; height: 6px; border-radius: var(--sds-border-radius-full); }
+/* SDS badge: tinted background + colored severity dot, but NEUTRAL/dark text */
+.anomaly-chip--critical { background: var(--sds-bg-feedback-errorLow); color: var(--sds-text-neutral-title); border-color: var(--sds-border-feedback-errorMid); }
+.anomaly-chip--critical .sev-dot { background: var(--sds-bg-feedback-errorHigh); }
+.anomaly-chip--moderate { background: var(--sds-bg-feedback-warningLow); color: var(--sds-text-neutral-title); border-color: var(--sds-border-feedback-warningMid); }
+.anomaly-chip--moderate .sev-dot { background: var(--sds-bg-feedback-warningHigh); }
+.anomaly-chip--advisory { background: var(--sds-bg-neutralGrey-light2); color: var(--sds-text-neutral-title); border-color: var(--sds-border-neutralGrey-light2); }
+.anomaly-chip--advisory .sev-dot { background: var(--sds-bg-neutralGrey-default); }
+.anomaly-chip .tier-word {
+  font-size: var(--sds-body-s-book-font-size);
+  font-weight: var(--sds-body-s-book-font-weight);
+  opacity: 0.85;
+}
+/* Anomaly chip tooltip handled by the universal [data-tooltip] pattern above — no chip-specific override needed. */
+.ai-sparkle-btn {
+  color: var(--sds-text-neutralBlue-active);
+  cursor: pointer;
+  background: transparent; border: none;
+  display: inline-flex; align-items: center;
+}
+.three-dots {
+  color: var(--sds-icon-neutral-default);
+  cursor: pointer;
+  padding: var(--sds-padding-4) var(--sds-padding-8);
+  border-radius: var(--sds-border-radius-4);
+}
+.three-dots:hover { background: var(--sds-bg-neutralGrey-hover); color: var(--sds-icon-neutral-hover); }
+
+/* Balanced column widths (Status + Due are hidden, so the rest distribute evenly via table-layout:fixed) */
+th.col-name      { width: 26%; }
+th.col-owner     { width: 16%; }
+th.col-status    { width: 140px; }
+th.col-users     { width: 16%; }
+th.col-lobbies   { width: 11%; }
+th.col-deviation { width: 13%; }
+th.col-anomalies { width: 14%; }
+th.col-due       { width: 140px; }
+th.col-action    { width: 4%; }
+td.col-action    { text-align: right; }
+
+/* ── Listing scope tabs (T15) ─────────────────────────── */
+.listing-tabs {
+  display: inline-flex;
+  width: fit-content;
+  height: 32px;
+  border: 1px solid var(--sds-border-primary-default);
+  border-radius: var(--sds-border-radius-4);
+  overflow: hidden;
+  margin-bottom: var(--sds-padding-16);
+}
+.listing-tab {
+  background: var(--sds-bg-neutralWhite-default);
+  border: none; outline: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+  color: var(--sds-text-neutral-label);
+  padding: 0 var(--sds-padding-12);
+  height: 100%;
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--sds-gap-8);
+}
+.listing-tab + .listing-tab { border-left: 1px solid var(--sds-border-primary-default); }
+.listing-tab:hover { background: var(--sds-bg-neutralGrey-light2); }
+.listing-tab.is-active,
+.listing-tab.is-active:active,
+.listing-tab.is-active:focus,
+.listing-tab.is-active:focus-visible {
+  background: var(--sds-bg-primary-active);
+  color: var(--sds-bg-neutralWhite-default);
+}
+.listing-tab .count {
+  background: var(--sds-bg-neutralGrey-hover);
+  color: var(--sds-text-neutral-label);
+  padding: 1px var(--sds-padding-6);
+  border-radius: var(--sds-border-radius-24);
+  font-size: var(--sds-caption-medium-font-size);
+  font-weight: var(--sds-caption-medium-font-weight);
+  line-height: var(--sds-caption-medium-line-height);
+}
+.listing-tab.is-active .count {
+  background: rgba(255,255,255,0.18);
+  color: var(--sds-bg-neutralWhite-default);
+}
+
+/* ── Owner cell (T13) ─────────────────────────────────── */
+.owner-cell {
+  display: flex; align-items: center; gap: var(--sds-gap-8);
+  font-size: var(--sds-body-m-book-font-size);
+  color: var(--sds-text-neutral-title);
+}
+.owner-avatar {
+  width: 28px; height: 28px;
+  border-radius: var(--sds-border-radius-full);
+  background-size: cover; background-position: center;
+  background-image: linear-gradient(135deg, #0183ff 0%, #0052c5 100%);
+  flex-shrink: 0;
+}
+.owner-name {
+  display: flex; flex-direction: column;
+  min-width: 0;
+}
+.owner-name strong {
+  font-weight: var(--sds-body-m-medium-font-weight);
+  color: var(--sds-text-neutral-title);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.owner-role {
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Multi-owner: SDS avatar group + count label; owner avatar-list shows in a popover on hover. */
+.owner-cell--multi { cursor: default; }
+.owner-multi-label { color: var(--sds-text-neutral-body); font-size: var(--sds-body-m-book-font-size); white-space: nowrap; }
+/* Columns hidden for now on the listing (markup/code retained) */
+.col-status, .col-due { display: none; }
+
+/* ── Due date cell (T14) ──────────────────────────────── */
+.due-cell {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.due-date {
+  font-size: var(--sds-body-m-book-font-size);
+  color: var(--sds-text-neutral-body);
+}
+.due-rel {
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+  display: inline-flex; align-items: center; gap: var(--sds-gap-4);
+}
+.due-rel.is-overdue {
+  color: var(--sds-text-feedback-error);
+  font-weight: var(--sds-body-s-medium-font-weight);
+}
+.due-rel.is-soon {
+  color: var(--sds-text-feedback-warning);
+  font-weight: var(--sds-body-s-medium-font-weight);
+}
+
+/* [L08] Calibration Settings — SDS Right Panel medium (480px), shared with Landing */
+.overlay-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(32, 32, 32, 0.48);
+  z-index: 80;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s;
+}
+.overlay-backdrop.is-open { opacity: 1; pointer-events: auto; }
+.overlay-panel {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: 700px; max-width: 100vw;
+  background: var(--sds-bg-neutralWhite-default);
+  box-shadow: -4px 0 24px rgba(32, 32, 32, 0.12);
+  z-index: 90;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex; flex-direction: column;
+}
+.overlay-panel.is-open { transform: translateX(0); }
+.overlay-panel--medium { width: 480px; }
+
+.settings-panel__head {
+  padding: var(--sds-padding-16) var(--sds-padding-20);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.settings-panel__title {
+  font-size: var(--sds-title-xxs-bold-font-size);
+  font-weight: var(--sds-title-xxs-bold-font-weight);
+  line-height: var(--sds-title-xxs-bold-line-height);
+  color: var(--sds-text-neutral-title);
+}
+.settings-panel__sub {
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+  margin-top: 2px;
+}
+.settings-panel__body { flex: 1; overflow-y: auto; padding: var(--sds-padding-20); }
+.settings-section { margin-bottom: var(--sds-padding-24); }
+.settings-section h3 {
+  font-size: var(--sds-body-s-medium-font-size);
+  font-weight: var(--sds-body-s-medium-font-weight);
+  color: var(--sds-text-neutral-ghost);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  margin-bottom: var(--sds-padding-8);
+}
+.settings-section .helper {
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+  line-height: 1.55; margin-bottom: var(--sds-padding-12);
+}
+
+.sds-radio-group { display: flex; flex-direction: column; gap: var(--sds-gap-8); }
+.sds-radio {
+  display: flex; gap: var(--sds-gap-12);
+  padding: var(--sds-padding-12);
+  border: 1px solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-4);
+  cursor: pointer; background: var(--sds-bg-neutralWhite-default);
+  transition: border-color .15s, background .15s;
+}
+.sds-radio:hover { border-color: var(--sds-border-neutralGrey-hover); background: var(--sds-bg-neutralGrey-light1); }
+.sds-radio.is-selected { border-color: var(--sds-border-neutralBlue-active); background: var(--sds-bg-neutralBlue-light1); }
+.sds-radio input { display: none; }
+.sds-radio-indicator {
+  width: 18px; height: 18px; border-radius: var(--sds-border-radius-full);
+  border: 2px solid var(--sds-border-primary-default);
+  flex-shrink: 0; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--sds-bg-neutralWhite-default);
+}
+.sds-radio.is-selected .sds-radio-indicator { border-color: var(--sds-border-neutralBlue-active); }
+.sds-radio.is-selected .sds-radio-indicator::after {
+  content: ''; width: 8px; height: 8px; border-radius: var(--sds-border-radius-full);
+  background: var(--sds-bg-neutralBlue-active);
+}
+.sds-radio-body { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.sds-radio-label {
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  color: var(--sds-text-neutral-title);
+}
+.sds-radio-desc { font-size: var(--sds-body-s-book-font-size); color: var(--sds-text-neutral-body); line-height: 1.55; }
+
+.settings-panel__footer {
+  padding: var(--sds-padding-16) var(--sds-padding-20);
+  border-top: 1px solid var(--sds-border-neutralGrey-light2);
+  display: flex; justify-content: flex-end; gap: var(--sds-gap-8);
+}
+
+.ic-btn {
+  width: 28px; height: 28px;
+  border-radius: var(--sds-border-radius-4);
+  color: var(--sds-icon-neutral-default);
+  background: transparent; border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.ic-btn:hover { background: var(--sds-bg-neutralGrey-hover); color: var(--sds-icon-neutral-hover); }
+
+.sds-btn-secondary {
+  background: var(--sds-bg-neutralWhite-default);
+  border: 1px solid var(--sds-border-primary-default);
+  color: var(--sds-text-neutral-label);
+  font-family: inherit;
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  height: 32px; padding: 0 var(--sds-padding-12);
+  border-radius: var(--sds-border-radius-4);
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--sds-gap-6);
+}
+.sds-btn-secondary:hover { background: var(--sds-bg-neutralGrey-hover); border-color: var(--sds-border-neutralGrey-hover); }
+
+/* [L04] SDS Contextual Menu (node-id=7654-9190) — anchored to a 3-dot trigger */
+.row-menu {
+  position: absolute;
+  min-width: 220px;
+  background: var(--sds-bg-neutralWhite-default);
+  border: 1px solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-4);
+  box-shadow: 0 8px 24px rgba(32,32,32,0.16);
+  z-index: 300;
+  padding: var(--sds-padding-4) 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.15s;
+}
+.row-menu.is-open { opacity: 1; pointer-events: auto; }
+.row-menu-section-label {
+  padding: var(--sds-padding-6) var(--sds-padding-12) var(--sds-padding-4);
+  font-size: 10px;
+  font-weight: var(--sds-body-s-medium-font-weight);
+  color: var(--sds-text-neutral-ghost);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.row-menu-item {
+  display: flex; align-items: center; gap: var(--sds-gap-8);
+  padding: var(--sds-padding-8) var(--sds-padding-12);
+  font-size: var(--sds-body-m-book-font-size);
+  color: var(--sds-text-neutral-body);
+  cursor: pointer;
+  background: transparent; border: none;
+  width: 100%; text-align: left;
+  font-family: inherit;
+}
+.row-menu-item:hover { background: var(--sds-bg-neutralGrey-light2); color: var(--sds-text-neutral-title); }
+.row-menu-item svg { color: var(--sds-icon-neutral-default); flex-shrink: 0; }
+.row-menu-item:hover svg { color: var(--sds-icon-neutral-hover); }
+.row-menu-item.is-danger { color: var(--sds-text-feedback-error); }
+.row-menu-item.is-danger svg { color: var(--sds-text-feedback-error); }
+.row-menu-item.is-danger:hover { background: var(--sds-bg-feedback-errorLow); }
+.row-menu-divider { height: 1px; background: var(--sds-border-neutralGrey-light2); margin: var(--sds-padding-4) 0; }
+
+/* Confirmation modal */
+.confirm-backdrop {
+  position: fixed; inset: 0; background: rgba(32,32,32,0.48);
+  z-index: 320; opacity: 0; pointer-events: none;
+  transition: opacity 0.15s;
+}
+.confirm-backdrop.is-open { opacity: 1; pointer-events: auto; }
+.confirm-modal {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -48%);
+  width: 440px; max-width: calc(100vw - 48px);
+  background: var(--sds-bg-neutralWhite-default);
+  border-radius: var(--sds-border-radius-8);
+  box-shadow: 0 16px 32px rgba(32,32,32,0.18);
+  z-index: 330; opacity: 0; pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.confirm-modal.is-open {
+  opacity: 1; pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+.confirm-head {
+  padding: var(--sds-padding-16) var(--sds-padding-20);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.confirm-title {
+  font-size: var(--sds-title-xxs-bold-font-size);
+  font-weight: var(--sds-title-xxs-bold-font-weight);
+  color: var(--sds-text-neutral-title);
+}
+.confirm-body {
+  padding: var(--sds-padding-16) var(--sds-padding-20);
+  font-size: var(--sds-body-m-book-font-size);
+  color: var(--sds-text-neutral-body);
+  line-height: 1.55;
+}
+.confirm-summary {
+  background: var(--sds-bg-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-4);
+  padding: var(--sds-padding-12);
+  margin-top: var(--sds-padding-12);
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-body);
+}
+.confirm-summary strong { color: var(--sds-text-neutral-title); }
+.confirm-footer {
+  padding: var(--sds-padding-12) var(--sds-padding-20);
+  border-top: 1px solid var(--sds-border-neutralGrey-light2);
+  display: flex; justify-content: flex-end; gap: var(--sds-gap-8);
+}
+.sds-btn-danger {
+  background: var(--sds-bg-feedback-errorHigh);
+  color: var(--sds-bg-neutralWhite-default);
+  border: none;
+  font-family: inherit;
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  height: 32px; padding: 0 var(--sds-padding-16);
+  border-radius: var(--sds-border-radius-4);
+  cursor: pointer;
+}
+.sds-btn-danger:hover { background: #d61a1a; }
+
+/* SDS Toast — top-centered 56px below the global header, slides down, auto-dismisses */
+.toast-container {
+  position: fixed; top: 56px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 9900;
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--sds-gap-8);
+  pointer-events: none;
+}
+/* SDS Toast — node-id=6673-141814 (white icon circle + message + close X) */
+.toast {
+  background: #3D3D3D;
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: var(--sds-border-radius-4, 4px);
+  font-size: var(--sds-body-m-book-font-size, 14px);
+  font-family: var(--sds-font-family-darwin-sans, 'Darwin Sans', sans-serif);
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(32,32,32,0.22), 0 2px 6px rgba(32,32,32,0.12);
+  display: flex; align-items: center; gap: 12px;
+  pointer-events: auto;
+  min-width: 240px; max-width: 500px;
+  animation: toastIn 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+.toast.is-exiting { animation: toastOut 0.22s ease forwards; }
+.toast--success { background: var(--sds-bg-feedback-successHigh, #00a251); }
+.toast--error   { background: var(--sds-bg-feedback-errorHigh, #ff2323); }
+.toast__icon {
+  flex-shrink:0; width:20px; height:20px; border-radius:50%;
+  background:#fff;
+  display:inline-flex; align-items:center; justify-content:center;
+  color:#3D3D3D; }
+.toast--success .toast__icon { color: var(--sds-bg-feedback-successHigh, #00a251); }
+.toast--error   .toast__icon { color: var(--sds-bg-feedback-errorHigh, #ff2323); }
+.toast__icon svg { display:block; }
+.toast__msg  { flex:1; font-weight: 500; }
+.toast__close {
+  background:none; border:none; color:inherit; opacity:0.85; cursor:pointer;
+  padding:2px; display:flex; align-items:center; flex-shrink:0; border-radius:2px;
+}
+.toast__close:hover { opacity:1; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-10px); }
+}
+
+/* [L05] Anomaly breakdown popover */
+.anomaly-popover {
+  position: absolute;
+  min-width: 320px; max-width: 360px;
+  background: var(--sds-bg-neutralWhite-default);
+  border: 1px solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-8);
+  box-shadow: 0 8px 24px rgba(32,32,32,0.16);
+  z-index: 300; opacity: 0; pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+/* Pending-managers popover (Distribution Deviation column · not-yet-activated state) */
+.managers-popover {
+  position: absolute;
+  width: 280px;
+  background: var(--sds-bg-neutralWhite-default);
+  border: 1px solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-8);
+  box-shadow: 0 8px 24px rgba(32,32,32,0.16);
+  z-index: 300; opacity: 0; pointer-events: none;
+  transition: opacity 0.15s;
+  font-family: var(--sds-font-family-body);
+}
+/* Side pointer (matches SDS tooltip pattern) */
+.anomaly-popover::before,
+.anomaly-popover::after,
+.managers-popover::before,
+.managers-popover::after {
+  content: '';
+  position: absolute;
+  width: 10px; height: 10px;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.anomaly-popover::before,
+.managers-popover::before {
+  top: -6px;
+  background: var(--sds-bg-neutralWhite-default);
+  border-top: 1px solid var(--sds-border-neutralGrey-light2);
+  border-left: 1px solid var(--sds-border-neutralGrey-light2);
+}
+.anomaly-popover::after,
+.managers-popover::after {
+  top: -4px;
+  background: var(--sds-bg-neutralWhite-default);
+}
+.managers-popover::before,
+.managers-popover::after { left: 14px; }
+.anomaly-popover::before,
+.anomaly-popover::after  { right: 18px; }
+.managers-popover .mp-body { padding: var(--sds-padding-16); }
+.managers-popover.is-open { opacity: 1; pointer-events: auto; }
+.managers-popover .mp-title {
+  font-size: var(--sds-body-s-bold-font-size);
+  font-weight: var(--sds-body-s-bold-font-weight);
+  color: var(--sds-text-neutralCharcoal-default);
+  line-height: 1.4;
+  margin-bottom: var(--sds-padding-10);
+}
+.managers-popover .mp-pending {
+  font-size: var(--sds-body-xs-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+  margin-bottom: var(--sds-padding-12);
+}
+.managers-popover .mp-pending strong { color: var(--sds-text-feedback-warning); font-weight: var(--sds-body-xs-bold-font-weight); }
+.managers-popover .mp-avatars { display: flex; flex-direction: column; gap: var(--sds-gap-16); }
+/* Owner tooltip — two sections (Owners · Restricted admins) split by a divider */
+.managers-popover .mp-section:not(:last-child) { padding-bottom: var(--sds-padding-16); margin-bottom: var(--sds-padding-16); border-bottom: 1px solid var(--sds-border-neutralGrey-light2); }
+.managers-popover .mp-section-title { font-size: var(--sds-body-s-medium-font-size, 12px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sds-text-neutral-ghost, #797979); margin-bottom: var(--sds-padding-12); }
+.managers-popover .mp-empty { font-size: var(--sds-body-s-book-font-size, 12px); color: var(--sds-text-neutral-ghost, #797979); }
+/* Pending L1 managers — overlapping avatar group + note (reuses .cyc-card__avatars) */
+.managers-popover .mp-mgrs { display: flex; flex-direction: column; align-items: center; gap: var(--sds-gap-8, 8px); padding-top: var(--sds-padding-4, 4px); }
+.managers-popover .mp-mgr-note { font-size: var(--sds-body-s-book-font-size); color: var(--sds-text-neutral-ghost); }
+.managers-popover .mp-row { display: flex; align-items: center; gap: var(--sds-gap-12); }
+.managers-popover .mp-row .av { width: 24px; height: 24px; border-radius: var(--sds-border-radius-full); background-size: cover; background-position: center; flex: 0 0 auto; }
+.managers-popover .mp-row .mp-text { display: flex; flex-direction: column; min-width: 0; }
+.managers-popover .mp-row .mp-name {
+  font-size: var(--sds-body-m-medium-font-size, 14px);
+  font-weight: 700;
+  color: var(--sds-text-neutral-title, #202020);
+  line-height: 1.3;
+}
+.managers-popover .mp-row .mp-sub {
+  font-size: var(--sds-body-s-book-font-size, 12px);
+  font-weight: 400;
+  color: var(--sds-text-neutral-ghost, #797979);
+  line-height: 1.3;
+}
+.managers-popover .mp-footer {
+  padding: var(--sds-padding-8) var(--sds-padding-12);
+  border-top: 1px solid var(--sds-border-neutralGrey-light2);
+  background: var(--sds-bg-neutralGrey-light1);
+  border-radius: 0 0 var(--sds-border-radius-8) var(--sds-border-radius-8);
+}
+.managers-popover .mp-footer button {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: var(--sds-gap-8);
+  background: transparent; border: none;
+  color: var(--sds-text-neutralBlue-active);
+  font-family: inherit;
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  padding: var(--sds-padding-6) var(--sds-padding-12);
+  border-radius: var(--sds-border-radius-4);
+  cursor: pointer;
+}
+.managers-popover .mp-footer button:hover { background: var(--sds-bg-neutralGrey-hover); }
+.anomaly-popover.is-open { opacity: 1; pointer-events: auto; }
+.anomaly-popover-head {
+  padding: var(--sds-padding-16) var(--sds-padding-16) var(--sds-padding-8);
+  display: flex; align-items: center; gap: var(--sds-gap-8);
+  /* color set inline to SDS neutral-title (black) — icon (currentColor) + title (inherit) */
+}
+.anomaly-popover-head-icon { display: inline-flex; align-items: center; }
+.anomaly-popover-head-title {
+  font-size: var(--sds-title-xxs-bold-font-size, 16px);
+  font-weight: var(--sds-title-xxs-bold-font-weight, 700);
+}
+.anomaly-popover-head-meta {
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+  margin-left: auto;
+}
+.anomaly-popover-body { padding: var(--sds-padding-8) 0; }
+.anomaly-popover-row {
+  display: flex; align-items: center; gap: var(--sds-gap-12);
+  padding: var(--sds-padding-8) var(--sds-padding-16);
+}
+.anomaly-popover-row .sev-dot {
+  width: 8px; height: 8px; border-radius: var(--sds-border-radius-full);
+  flex-shrink: 0;
+}
+.anomaly-popover-row .sev-critical { background: var(--sds-bg-feedback-errorHigh); }
+.anomaly-popover-row .sev-moderate { background: var(--sds-bg-feedback-warningHigh); }
+.anomaly-popover-row .sev-advisory { background: var(--sds-bg-neutralGrey-default); }
+.anomaly-popover-row .label {
+  flex: 1;
+  font-size: var(--sds-body-m-book-font-size);
+  color: var(--sds-text-neutral-body);
+}
+.anomaly-popover-row .count {
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  color: var(--sds-text-neutral-title);
+}
+.anomaly-popover-footer {
+  padding: var(--sds-padding-8) var(--sds-padding-12);
+  border-top: 1px solid var(--sds-border-neutralGrey-light2);
+  background: var(--sds-bg-neutralGrey-light1);
+  border-radius: 0 0 var(--sds-border-radius-8) var(--sds-border-radius-8);
+}
+.anomaly-popover-footer button {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: var(--sds-gap-8);
+  background: transparent; border: none;
+  color: var(--sds-text-neutralBlue-active);
+  font-family: inherit;
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  padding: var(--sds-padding-6) var(--sds-padding-12);
+  border-radius: var(--sds-border-radius-4);
+  cursor: pointer;
+}
+.anomaly-popover-footer button:hover { background: var(--sds-bg-neutralGrey-hover); }
+
+/* [L07] SDS Filter Panel (node-id=39768-24423) — slide-in right, 400px */
+.overlay-panel--filter { width: 400px; }
+.filter-panel__head {
+  padding: var(--sds-padding-16) var(--sds-padding-20);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.filter-panel__title {
+  font-size: var(--sds-title-xxs-bold-font-size);
+  font-weight: var(--sds-title-xxs-bold-font-weight);
+  color: var(--sds-text-neutral-title);
+}
+.filter-panel__body {
+  flex: 1; overflow-y: auto;
+  padding: 0;
+}
+/* SDS Accordion pattern (matches Select Filters in employee table) */
+.filter-section { margin-bottom: 0; }
+.filter-accordion-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px; cursor: pointer;
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+  user-select: none;
+}
+.filter-accordion-item:hover { background: var(--sds-bg-neutralGrey-light1); }
+.filter-accordion-label {
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  color: var(--sds-text-neutral-title);
+  display: flex; align-items: center; gap: var(--sds-gap-8);
+}
+.filter-accordion-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 6px;
+  background: var(--sds-bg-neutralBlue-active);
+  color: #fff;
+  font-size: 11px; font-weight: 600;
+  border-radius: 9px;
+}
+.filter-accordion-chevron {
+  flex: 0 0 auto; color: var(--sds-icon-neutral-default);
+  transition: transform 0.2s ease;
+}
+.filter-accordion-item.is-open .filter-accordion-chevron { transform: rotate(180deg); }
+.filter-accordion-body {
+  display: none; padding: 8px 20px 14px;
+  background: var(--sds-bg-neutralGrey-light1);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+}
+.filter-accordion-item.is-open + .filter-accordion-body { display: block; }
+.sds-check-row {
+  display: flex; align-items: center; gap: var(--sds-gap-8);
+  padding: var(--sds-padding-6) 0;
+  cursor: pointer;
+  font-size: var(--sds-body-m-book-font-size);
+  color: var(--sds-text-neutral-body);
+}
+.sds-check-row input { width: 16px; height: 16px; accent-color: var(--sds-bg-neutralBlue-active); cursor: pointer; }
+.sds-check-row .ck-meta {
+  margin-left: auto;
+  color: var(--sds-text-neutral-ghost);
+  font-size: var(--sds-body-s-book-font-size);
+}
+.filter-panel__footer {
+  padding: var(--sds-padding-12) var(--sds-padding-20);
+  border-top: 1px solid var(--sds-border-neutralGrey-light2);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: var(--sds-gap-8);
+}
+.filter-panel__footer .filter-count {
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+}
+.filter-panel__footer-actions { display: flex; gap: var(--sds-gap-8); }
+.btn-clear-filters {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--sds-text-neutralBlue-active);
+  font-family: inherit;
+  font-size: var(--sds-body-m-medium-font-size);
+  font-weight: var(--sds-body-m-medium-font-weight);
+  padding: var(--sds-padding-6) var(--sds-padding-12);
+}
+.btn-clear-filters:hover { text-decoration: underline; }
+
+/* Active filter chip bar */
+.filter-chip-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sds-gap-8);
+  margin-bottom: var(--sds-padding-16);
+}
+.filter-chip-bar:empty { display: none; }
+.filter-chip-bar-label {
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutral-ghost);
+  margin-right: var(--sds-gap-4);
+}
+.filter-chip {
+  display: inline-flex; align-items: center; gap: var(--sds-gap-6);
+  padding: var(--sds-padding-4) var(--sds-padding-8);
+  background: var(--sds-bg-neutralBlue-light1);
+  border: 1px solid var(--sds-border-feedback-infoMid);
+  border-radius: var(--sds-border-radius-24);
+  font-size: var(--sds-body-s-book-font-size);
+  color: var(--sds-text-neutralBlue-active);
+}
+.filter-chip .facet { color: var(--sds-text-neutral-ghost); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+.filter-chip .rm {
+  cursor: pointer; background: transparent; border: none;
+  color: var(--sds-text-neutralBlue-active); padding: 0; font-size: 14px; line-height: 1;
+}
+.filter-chip .rm:hover { color: var(--sds-text-feedback-error); }
+.btn-clear-all-chips {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--sds-text-neutral-ghost);
+  font-family: inherit;
+  font-size: var(--sds-body-s-book-font-size);
+  text-decoration: underline;
+  padding: 0;
+}
+.btn-clear-all-chips:hover { color: var(--sds-text-feedback-error); }
+
+/* ════ [Listing Iteration 2] Card view — UI-only alternate visualization of the same data ════ */
+/* View toggle (header, beside Create New) */
+/* Demo-only layout switch — hidden. Kept in the DOM because setListingView() syncs the
+   buttons' active state; flip back to inline-flex to expose it again. */
+.view-switch { display:none; align-items:center; gap:2px; background:var(--sds-bg-neutralGrey-light2,#f0f0f0);
+  border:1px solid var(--sds-border-neutralGrey-light2,#e9e9e9); border-radius:6px; padding:2px; }
+.view-switch__label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--sds-text-neutral-ghost,#797979); padding:0 6px 0 8px; }
+.view-switch__btn { background:transparent; border:0; padding:0; min-width:24px; height:24px; border-radius:4px;
+  cursor:pointer; font-family:inherit; font-size:12px; font-weight:600; color:var(--sds-text-neutral-label,#4d4d4d);
+  display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+.view-switch__btn:hover { background:#fff; }
+.view-switch__btn.is-active { background:var(--sds-bg-primary-active,#202020); color:#fff; }
+
+/* Cards grid */
+/* grid-auto-rows:1fr equalises every row to the tallest, so all cards share one height. */
+.cyc-cards { display:grid; grid-template-columns:repeat(12, 1fr); gap:16px; grid-auto-rows:1fr; }
+/* Top-aligned content: header/avatars/stats group at the top; the graph/prog box below
+   flexes to fill whatever height remains, so cards stay equal height regardless of the
+   anomaly banner or body type. */
+.cyc-card { grid-column:span 3; display:flex; flex-direction:column; gap:12px; justify-content:flex-start; padding:16px; cursor:pointer;
+  border:1px solid var(--sds-border-neutralGrey-light2,#e9e9e9); border-radius:var(--sds-border-radius-8,8px);
+  background:var(--sds-bg-neutralWhite-default,#fff); transition:box-shadow .15s, border-color .15s; }
+.cyc-card:hover { border-color:var(--sds-border-neutralBlue-active,#0183ff); box-shadow:0 0 0 1px var(--sds-border-neutralBlue-active,#0183ff); }
+/* Header row — title (wraps) + kebab pinned top-right */
+.cyc-card__header { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.cyc-card__title { font-size:var(--sds-title-xxs-bold-font-size,16px); font-weight:600;
+  color:var(--sds-text-neutral-title,#202020); cursor:pointer; flex:1; min-width:0; }
+.cyc-card__title:hover { text-decoration:underline; }
+.cyc-card__kebab { flex:0 0 auto; width:26px; height:26px; border:0; background:transparent; border-radius:var(--sds-border-radius-4,4px);
+  cursor:pointer; color:var(--sds-icon-neutral-default,#4d4d4d); font-size:18px; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center; }
+.cyc-card__kebab:hover { background:var(--sds-bg-neutralGrey-light2,#f0f0f0); color:var(--sds-text-neutral-title,#202020); }
+.cyc-card__created { display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--sds-text-neutral-ghost,#797979); }
+.cyc-card__status { align-self:flex-start; }
+/* Status + created-on share one row to free vertical space for a taller graph */
+/* Avatars sit tight under the title (grouped with the calibration name) with clear
+   space below, so they don't read as belonging to the "Users Calibrated" stat. */
+/* margin-top:-8px nets a 4px box gap against the card's 12px flex gap; with the title's
+   baseline sitting ~4px above its line-box bottom, the visible title→avatar gap reads ~8px. */
+.cyc-card__meta-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:-8px; padding-bottom:6px; }
+/* Stat columns below the graph. Flex so the row auto-splits equally between 2 stats
+   (Users | Lobbies, pending) or 3 (Users | Lobbies | Deviation, activated). Figma 1085-31363. */
+.cyc-card__stats { display:flex; gap:8px; padding:2px 0 4px; }
+.cyc-card__stat-num .info-icon { flex:none; }
+.cyc-card__stat { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.cyc-card__stat-num { display:flex; align-items:center; gap:5px; font-size:16px; font-weight:700; color:var(--sds-text-neutral-title,#202020); }
+.cyc-card__stat-lbl { font-size:12px; color:var(--sds-text-neutral-ghost,#797979); }
+/* Overall-deviation number tinted by severity tier (devClass: low→green, moderate→amber,
+   high→red), using the same SDS feedback-text tokens the file already colours severity text
+   with (.pre-work-text .pct.tier-*). Colour REINFORCES the numeric magnitude — the primary
+   severity signal — so it is redundant, not the sole channel (WCAG 1.4.1). Darker fallbacks
+   keep it legible where the bright feedback tokens are unavailable. Only the number is
+   tinted; the label stays neutral. */
+.cyc-card__stat-num--dev.cyc-dev-green { color:var(--sds-text-feedback-success, #008545); }
+.cyc-card__stat-num--dev.cyc-dev-amber { color:var(--sds-text-feedback-warning, #9a6700); }
+.cyc-card__stat-num--dev.cyc-dev-red   { color:var(--sds-text-feedback-error,   #c90000); }
+
+/* Card body box — shared size for both the chart (activated) and progress (not-activated) cards */
+.cyc-card__chart, .cyc-card__prog { border-radius:var(--sds-border-radius-4,4px); padding:12px 14px;
+  min-height:148px; box-sizing:border-box; flex:1 1 auto; }
+/* Card chart — tinted by deviation severity (mirrors the table devClass tiers) */
+/* Neutral light-grey graph box (no deviation tint) */
+.cyc-card__chart { display:flex; flex-direction:column; background:var(--sds-bg-neutralGrey-light1,#f7f7f7); }
+/* Only the direct-child curve SVG stretches — NOT the small foot icons (anomaly triangle) */
+.cyc-card__chart > svg { width:100%; height:54px; display:block; flex:1; }
+/* Hovering the "Overall Deviation" stat emphasises the chart that figure summarises —
+   darken the grey box one step and thicken the distribution curves +1px — so the
+   number↔graph correlation is obvious. :has() lets the stat reach back to the earlier
+   chart (it sits before the stats row in the DOM). */
+.cyc-card__chart { transition:background-color .15s ease; }
+.cyc-spark__line { stroke-width:1.5; transition:stroke-width .12s ease; }
+.cyc-card:has(.cyc-card__stat--dev:hover) .cyc-card__chart { background:var(--sds-bg-neutralGrey-light3, #f2f2f2); }
+.cyc-card:has(.cyc-card__stat--dev:hover) .cyc-spark__line { stroke-width:2.5; }
+.cyc-card__chart-foot { display:flex; align-items:flex-end; justify-content:center; margin-top:8px; }
+/* Chart legend — Ideal (blue dashed) vs Current (green solid). Lives inside the
+   flex-column chart box; the curve SVG is flex:1, so it shrinks to make room for
+   this legend and the chart box height stays unchanged (no growth). */
+.cyc-card__legend { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:6px; flex:0 0 auto; }
+.cyc-lg { display:inline-flex; align-items:center; gap:5px; font-size:var(--sds-body-xs-book-font-size,11px); color:var(--sds-text-neutral-label,#4d4d4d); white-space:nowrap; }
+.cyc-lg-swatch { display:inline-block; width:16px; height:0; border-top:2px solid transparent; border-radius:2px; }
+/* Swatches mirror the curve strokes exactly: dashed reference blue (#3B82F6, the
+   chart's existing non-token IDEAL colour) and the tokenised success green. */
+.cyc-lg-swatch--ideal { border-top-style:dashed; border-top-color:#3B82F6; }
+.cyc-lg-swatch--current { border-top-color:var(--sds-bg-feedback-successHigh,#00a251); }
+.cyc-card__metric { display:flex; flex-direction:column; gap:1px; }
+.cyc-card__metric-val { font-size:var(--sds-title-xs-bold-font-size,20px); font-weight:700; color:var(--sds-text-neutral-title,#202020); }
+.cyc-card__metric-val.green { color:var(--sds-text-feedback-success,#008545); }
+.cyc-card__metric-val.amber { color:var(--sds-text-feedback-warning,#9a6700); }
+.cyc-card__metric-val.red   { color:var(--sds-text-feedback-error,#c90000); }
+.cyc-card__metric-lbl { font-size:12px; color:var(--sds-text-neutral-ghost,#797979); }
+.cyc-card__anom { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+.cyc-card__anom svg { width:16px; height:16px; flex:0 0 16px; color:var(--sds-bg-feedback-warningHigh,#e8a200); }
+/* Anomalies surfaced as a warning banner at the card foot (Figma 1085-31363). */
+.cyc-card__anom-banner { display:flex; align-items:center; gap:8px; cursor:pointer; flex:0 0 auto;
+  padding:9px 12px; border-radius:var(--sds-border-radius-8,8px);
+  background:var(--sds-bg-feedback-warningLow,#fff7e5); border:1px solid var(--sds-border-feedback-warningMid,#ffdf9e); }
+.cyc-card__anom-banner:hover { border-color:var(--sds-bg-feedback-warningHigh,#ffad0d); }
+.cyc-card__anom-icon { width:16px; height:16px; flex:0 0 16px; color:var(--sds-bg-feedback-warningHigh,#ffad0d); }
+.cyc-card__anom-banner-text { flex:1; font-size:var(--sds-body-m-medium-font-size,14px); color:var(--sds-text-neutral-title,#202020); }
+.cyc-card__anom-banner-text strong { font-weight:700; }
+.cyc-card__anom-banner .info-icon { flex:0 0 auto; width:15px; height:15px; color:var(--sds-text-neutral-ghost,#797979); }
+
+/* Card progress (not-yet-activated cycles) — grey box matching the chart container */
+.cyc-card__prog { background:var(--sds-bg-neutralGrey-light1,#f7f7f7); display:flex; flex-direction:column; justify-content:center; gap:12px; }
+.cyc-card__prog-head { display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--sds-text-neutral-body,#4d4d4d); }
+.cyc-card__prog-pct { font-weight:600; color:var(--sds-text-neutral-title,#202020); }
+.cyc-card__prog-bar { height:6px; border-radius:99px; background:var(--sds-bg-neutralGrey-hover,#e9e9e9); overflow:hidden; margin-top:6px; display:flex; }
+.cyc-card__prog-fill { height:100%; background:var(--sds-bg-neutralBlue-active,#0183ff); border-radius:99px; }
+.cyc-card__mgrs { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:2px; }
+.cyc-card__avatars { display:inline-flex; }
+.cyc-card__avatars .av { width:26px; height:26px; border-radius:50%; background-size:cover; background-position:center; box-shadow:0 0 0 2px #fff; }
+.cyc-card__avatars .av + .av { margin-left:-8px; }
+.cyc-card__avatars .av--more { background:var(--sds-bg-neutralGrey-light2,#f0f0f0); color:var(--sds-text-neutral-label,#4d4d4d);
+  display:inline-flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; }
+.cyc-card__mgr-note { font-size:11px; color:var(--sds-text-neutral-ghost,#797979); text-align:center; line-height:1.4; }
+/* Distribution switched off for the process — a settled state, not a pending one, so it reads
+   as a plain explanation (struck-through curve glyph + reason) rather than a loading placeholder. */
+.cyc-card__prog--nodist { background:var(--sds-bg-neutralGrey-light2,#f2f2f2); }
+.cyc-card__nodist { display:flex; flex-direction:column; align-items:center; gap:6px; padding:0 8px; }
+.cyc-card__nodist-ico { width:26px; height:26px; color:var(--sds-icon-neutral-default,#797979); }
+.cyc-card__nodist-title { font-size:12px; font-weight:var(--sds-body-s-medium-font-weight,500);
+  color:var(--sds-text-neutral-body,#4d4d4d); }
+.cyc-card__nudge { display:inline-flex; align-items:center; gap:4px; background:none; border:0; cursor:pointer;
+  font:inherit; font-size:12px; font-weight:600; color:var(--sds-text-neutralBlue-active,#0183ff); }
+.cyc-card__nudge:hover { text-decoration:underline; }
+
+</style>
+</head>
+<body>
+
+<!-- [SDS: Global Header — node-id=14919-151837] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" aria-label="App switcher" role="button" tabindex="0"><img src="../assets/globalmenu.png" alt="App switcher" class="sds-app-switcher-img"></div>
+  <div class="sds-brand">
+    <img src="../assets/dblogo.png" alt="darwinbox" class="sds-brand-img">
+  </div>
+  <!-- [SDS: Global Search — node-id=16424-23138] -->
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button class="sds-icon-btn" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span class="sds-count-badge">3</span>
+    </button>
+    <button class="sds-icon-btn" aria-label="Assistant">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.9 5.6L19.5 10 14.7 13.4l1.5 5.6L12 15.8 7.8 19l1.5-5.6L4.5 10l5.6-1.4Z"/></svg>
+    </button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- Module sub-nav -->
+<nav class="sub-nav" aria-label="Talent module">
+  <a class="sub-nav-link">MSF</a>
+  <a class="sub-nav-link">New Goal Plan</a>
+  <a class="sub-nav-link">Bulk Goals</a>
+  <a class="sub-nav-link">Review</a>
+  <a class="sub-nav-link">Performance Calibration</a>
+  <a class="sub-nav-link">Talent Review</a>
+  <a class="sub-nav-link is-active" aria-current="page">Talent Calibration</a>
+  <a class="sub-nav-link">Merit Planning Letters</a>
+</nav>
+
+<!-- [SDS: Page Header — node-id=37473-80876] -->
+<header class="sds-page-header">
+  <h1 class="sds-page-header__title">Calibration Processes</h1>
+  <div class="sds-page-header__actions">
+    <div class="view-switch" role="group" aria-label="Listing layout" title="View: 1 = Table · 2 = Cards">
+      <span class="view-switch__label">View</span>
+      <button class="view-switch__btn is-active" data-view="1" type="button" onclick="setListingView(1)" aria-label="Table view">1</button>
+      <button class="view-switch__btn" data-view="2" type="button" onclick="setListingView(2)" aria-label="Card view">2</button>
+    </div>
+    <button class="sds-btn-primary" type="button" aria-label="Create new calibration process (opens in a new tab)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Create New
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input id="listingSearch" class="sds-input" type="text" placeholder="Search by process name or owner" aria-label="Search calibration processes" oninput="onSearchInput(this.value)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </div>
+    <div class="toolbar-actions">
+      <button class="sds-btn-icon" aria-label="Calibration settings" onclick="openSettings()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- [L07] Active filter chips render here -->
+  <div class="filter-chip-bar" id="filterChipBar"></div>
+
+  <!-- [SDS: Table — node-id=26561-286370] -->
+  <div class="sds-table-wrap" id="processTableWrap">
+    <table class="sds-table" aria-label="Calibration processes">
+      <thead>
+        <tr>
+          <th class="col-name">Process Name</th>
+          <th class="col-owner">Owner</th>
+          <th class="col-status">Status</th>
+          <th class="col-users">Total Users</th>
+          <th class="col-lobbies">No. of Lobbies</th>
+          <th class="col-deviation">Overall Deviation</th>
+          <th class="col-anomalies">Anomalies <span style="color:var(--sds-text-neutralBlue-active)">✦</span></th>
+          <th class="col-due">Due Date</th>
+          <th class="col-action" aria-label="Row actions"></th>
+        </tr>
+      </thead>
+      <tbody id="processBody"></tbody>
+    </table>
+  </div>
+
+  <!-- [Listing Iteration 2] Card view — same data, rendered as cards (hidden until View = 2) -->
+  <div class="cyc-cards" id="cycCards" hidden></div>
+</main>
+
+<!-- [L07] Filter Panel — SDS Right Panel 400px -->
+<div class="overlay-backdrop" id="filterBackdrop" onclick="closeFilter()"></div>
+<aside class="overlay-panel overlay-panel--filter" id="filterPanel" aria-label="Filter cycles" hidden>
+  <div class="filter-panel__head">
+    <div class="filter-panel__title">Filter cycles</div>
+    <button class="ic-btn" onclick="closeFilter()" aria-label="Close filter">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="filter-panel__body" id="filterPanelBody"></div>
+  <div class="filter-panel__footer">
+    <span class="filter-count" id="filterMatchCount">— cycles match</span>
+    <div class="filter-panel__footer-actions">
+      <button class="btn-clear-filters" type="button" onclick="clearFilters()">Clear all</button>
+      <button class="sds-btn-primary" type="button" onclick="applyFilters()">Apply filters</button>
+    </div>
+  </div>
+</aside>
+
+<!-- [L05] Anomaly breakdown popover (anchored to a row's ✦ button) -->
+<div class="anomaly-popover" id="anomalyPopover" role="dialog" aria-label="Anomaly breakdown"></div>
+<div class="managers-popover" id="managersPopover" role="dialog" aria-label="Pending reviewers"></div>
+
+<!-- [L04] Row contextual menu (anchored to 3-dot per row) -->
+<div class="row-menu" id="rowMenu" role="menu" aria-label="Row actions"></div>
+
+<!-- [L04] Confirmation modal for menu actions -->
+<div class="confirm-backdrop" id="confirmBackdrop" onclick="closeConfirm()"></div>
+<div class="confirm-modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="confirm-head">
+    <div class="confirm-title" id="confirmTitle">Confirm action</div>
+    <button class="ic-btn" onclick="closeConfirm()" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="confirm-body" id="confirmBody"></div>
+  <div class="confirm-footer">
+    <button class="sds-btn-secondary" onclick="closeConfirm()" type="button">Cancel</button>
+    <button class="sds-btn-primary" id="confirmActionBtn" onclick="executeConfirm()" type="button">Confirm</button>
+  </div>
+</div>
+
+<!-- [L04] Toast container -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<!-- [L08] Calibration Settings panel — mirrored from Landing; shared sessionStorage key -->
+<div class="overlay-backdrop" id="settingsBackdrop" onclick="closeSettings()"></div>
+<aside class="overlay-panel overlay-panel--medium" id="settingsPanel" aria-label="Calibration Settings" hidden>
+  <div class="settings-panel__head">
+    <div>
+      <div class="settings-panel__title">Calibration Settings</div>
+      <div class="settings-panel__sub">Org-wide · owned by HR Admin</div>
+    </div>
+    <button class="ic-btn" onclick="closeSettings()" aria-label="Close settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div class="settings-panel__body">
+    <section class="settings-section">
+      <h3>Rationale capture</h3>
+      <p class="helper">
+        Controls whether managers must provide a reason when changing an employee's rating during calibration.
+        Changes take effect immediately across every active cycle.
+      </p>
+      <div class="sds-radio-group" id="rationaleRadioGroup">
+        <label class="sds-radio" data-value="required">
+          <input type="radio" name="rationaleMode" value="required">
+          <span class="sds-radio-indicator" aria-hidden="true"></span>
+          <span class="sds-radio-body">
+            <span class="sds-radio-label">Required</span>
+            <span class="sds-radio-desc">Every rating change must include a reason. Save is blocked until a reason is selected.</span>
+          </span>
+        </label>
+        <label class="sds-radio" data-value="optional">
+          <input type="radio" name="rationaleMode" value="optional">
+          <span class="sds-radio-indicator" aria-hidden="true"></span>
+          <span class="sds-radio-body">
+            <span class="sds-radio-label">Optional</span>
+            <span class="sds-radio-desc">A prompt appears on every rating change. Managers can skip if no reason is needed.</span>
+          </span>
+        </label>
+        <label class="sds-radio" data-value="off">
+          <input type="radio" name="rationaleMode" value="off">
+          <span class="sds-radio-indicator" aria-hidden="true"></span>
+          <span class="sds-radio-body">
+            <span class="sds-radio-label">Off</span>
+            <span class="sds-radio-desc">No prompt on rating change. Ratings save silently. Audit trail still captures the change.</span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h3>Rating display</h3>
+      <p class="helper">
+        How calibration ratings are presented to reviewers and leadership. The underlying 5-point
+        values stay the same — only the labels change, everywhere a rating appears.
+      </p>
+      <div class="sds-radio-group" id="ratingScaleRadioGroup">
+        <label class="sds-radio" data-value="number">
+          <input type="radio" name="ratingScale" value="number">
+          <span class="sds-radio-indicator" aria-hidden="true"></span>
+          <span class="sds-radio-body">
+            <span class="sds-radio-label">Number scale (1–5)</span>
+            <span class="sds-radio-desc">Ratings show as numbers 1 to 5. Overall is the weighted average to one decimal.</span>
+          </span>
+        </label>
+        <label class="sds-radio" data-value="text">
+          <input type="radio" name="ratingScale" value="text">
+          <span class="sds-radio-indicator" aria-hidden="true"></span>
+          <span class="sds-radio-body">
+            <span class="sds-radio-label">Text labels</span>
+            <span class="sds-radio-desc">Needs Improvement · Developing · Meets Expectations · Exceeds Expectations · Outperformer.</span>
+          </span>
+        </label>
+      </div>
+    </section>
+  </div>
+  <div class="settings-panel__footer">
+    <button class="sds-btn-secondary" onclick="closeSettings()" type="button">Cancel</button>
+    <button class="sds-btn-primary" onclick="saveSettings()" type="button">Save Settings</button>
+  </div>
+</aside>
+
+<script src="../shared/org-data.js"></script>
+<script src="../shared/users-breakdown-panel.js"></script>
+<script>
+/* ── Distribution helpers (mirror the calibration-landing Rating Distribution panel) ── */
+function gaussian(x, mean, sd) {
+  return Math.exp(-Math.pow(x - mean, 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI));
+}
+function gaussianStats(values) {
+  if (!values.length) return { avg: 0, sd: 0.5 };
+  const avg = values.reduce((a, b) => a + b, 0) / values.length;
+  const sd = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / values.length);
+  return { avg, sd: Math.max(sd, 0.5) };
+}
+/* A cycle's overall ratings — same dataset the cycle's inner panel uses
+   (ORG.employeesForCycle → computeOverall), so the listing mirrors it exactly. */
+function cycleRatings(cycleId) {
+  if (!cycleId || !(window.ORG && typeof ORG.employeesForCycle === 'function')) return [];
+  return ORG.employeesForCycle(cycleId)
+    .map(e => ORG.computeOverall(e))
+    .filter(v => typeof v === 'number' && !isNaN(v));
+}
+/* Deviation %, computed the SAME way the inner panel does: round(|avg − 3| × 25).
+   Returns null for not-yet-activated cycles so the '--' empty state still shows. */
+function cycleDeviation(p) {
+  if (!p || p.deviation === null || p.deviation === undefined) return null;
+  const ratings = cycleRatings(p.id);
+  if (!ratings.length) return p.deviation;
+  const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+  return Math.round(Math.abs(avg - 3) * 25);
+}
+
+/* Mini distribution sparkline — a faithful small-scale echo of the cycle's
+   inner Rating Distribution chart: blue dashed Ideal (centred at 3) + green
+   solid distribution built from the cycle's actual ratings, both with soft
+   area fills. Accepts the cycle/process object so it can read real data. */
+function sparkline(process) {
+  const w = 58, h = 30, padX = 4, padTop = 4, baseY = h - 3;
+  const xMin = 1, xMax = 5;
+
+  let avg = 3.5, sd = 0.7;
+  const cycleId = (process && typeof process === 'object') ? process.id
+                : (typeof process === 'string' ? process : null);
+  if (cycleId) {
+    const ratings = cycleRatings(cycleId);
+    if (ratings.length) { const s = gaussianStats(ratings); avg = s.avg; sd = Math.max(s.sd, 0.45); }
+  }
+
+  const xs = x => padX + ((x - xMin) / (xMax - xMin)) * (w - padX * 2);
+  const STEPS = 44;
+  const idealPts = [], teamPts = [];
+  for (let i = 0; i <= STEPS; i++) {
+    const x = xMin + (xMax - xMin) * (i / STEPS);
+    idealPts.push([x, gaussian(x, 3, 0.9)]);
+    teamPts.push([x, gaussian(x, avg, sd)]);
+  }
+  const maxY = Math.max(...idealPts.map(p => p[1]), ...teamPts.map(p => p[1]), 0.0001);
+  const ys = y => padTop + (1 - y / maxY) * (baseY - padTop);
+  const line = pts => pts.map((p, i) => (i === 0 ? 'M' : 'L') + xs(p[0]).toFixed(1) + ',' + ys(p[1]).toFixed(1)).join(' ');
+  const area = pts => `${line(pts)} L${xs(xMax).toFixed(1)},${baseY} L${xs(xMin).toFixed(1)},${baseY} Z`;
+
+  const TEAM = 'var(--sds-bg-feedback-successHigh)';
+  const IDEAL = '#3B82F6';
+  return `<svg class="dev-spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+    <path d="${area(idealPts)}" fill="rgba(59,130,246,0.10)" stroke="none"/>
+    <path d="${area(teamPts)}"  fill="rgba(0,162,81,0.12)"  stroke="none"/>
+    <path d="${line(idealPts)}" fill="none" stroke="${IDEAL}" stroke-width="1.3" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${line(teamPts)}"  fill="none" stroke="${TEAM}"  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function devClass(d) {
+  if (d === null) return '';
+  if (d <= 10) return 'green';
+  if (d <= 30) return 'amber';
+  return 'red';
+}
+
+/* [T08 — Realistic enterprise cycle data] */
+/* [L01] TODAY uses the real system date so "overdue" math stays correct every day */
+const TODAY = new Date();
+/* [T08] Cycle rows derived from the canonical shared/org-data.js. */
+const processes = ORG.processesForListing();
+
+let activeScope = 'active';
+let searchTerm = '';
+
+function setScope(s) {
+  activeScope = s;
+  document.querySelectorAll('.listing-tab').forEach(el => {
+    el.classList.toggle('is-active', el.dataset.scope === s);
+  });
+  renderProcesses();
+}
+
+/* [L07] Filter panel state + facets
+ * Facets: Owner · Status · Function · Deadline range · Deviation tier
+ */
+const DEADLINE_FACETS = [
+  { id: 'overdue',    label: 'Overdue',         match: (p, days) => days < 0 },
+  { id: 'this-week',  label: 'Due this week',   match: (p, days) => days >= 0 && days <= 7 },
+  { id: 'this-month', label: 'Due this month',  match: (p, days) => days >= 0 && days <= 30 },
+  { id: 'later',      label: 'Due later',       match: (p, days) => days > 30 }
+];
+const DEVIATION_FACETS = [
+  { id: 'low',  label: 'Low (≤ 10%)',       match: p => { const d = cycleDeviation(p); return d !== null && d <= 10; } },
+  { id: 'mod',  label: 'Moderate (11–30%)', match: p => { const d = cycleDeviation(p); return d !== null && d > 10 && d <= 30; } },
+  { id: 'high', label: 'High (> 30%)',      match: p => { const d = cycleDeviation(p); return d !== null && d > 30; } }
+];
+
+let activeFilters = { owner: [], status: [], function: [], deadline: [], deviation: [] };
+let draftFilters = null; // user-in-progress edits inside the panel (before Apply)
+
+function daysUntilDue(p) {
+  return Math.round((new Date(p.due) - TODAY) / (1000 * 60 * 60 * 24));
+}
+
+function uniqueValues(key) {
+  return [...new Set(processes.map(p => key === 'owner' ? p.owner.name : p[key]))].sort();
+}
+
+function countWithFilters(filters) {
+  return processes.filter(p => matchesSearch(p) && matchesFilterSet(p, filters)).length;
+}
+
+function matchesFilterSet(p, f) {
+  if (f.owner.length    && !f.owner.includes(p.owner.name))   return false;
+  if (f.status.length   && !f.status.includes(p.status))      return false;
+  if (f.function.length && !f.function.includes(p.function))  return false;
+  if (f.deadline.length) {
+    const days = daysUntilDue(p);
+    const ok = f.deadline.some(id => DEADLINE_FACETS.find(d => d.id === id)?.match(p, days));
+    if (!ok) return false;
+  }
+  if (f.deviation.length) {
+    const ok = f.deviation.some(id => DEVIATION_FACETS.find(d => d.id === id)?.match(p));
+    if (!ok) return false;
+  }
+  return true;
+}
+
+function matchesFilter(p) { return matchesFilterSet(p, activeFilters); }
+
+function openFilter() {
+  draftFilters = JSON.parse(JSON.stringify(activeFilters));
+  renderFilterPanel();
+  const panel = document.getElementById('filterPanel');
+  panel.hidden = false;
+  requestAnimationFrame(() => {
+    panel.classList.add('is-open');
+    document.getElementById('filterBackdrop').classList.add('is-open');
+  });
+}
+
+function closeFilter() {
+  const panel = document.getElementById('filterPanel');
+  panel.classList.remove('is-open');
+  document.getElementById('filterBackdrop').classList.remove('is-open');
+  setTimeout(() => { panel.hidden = true; }, 280);
+  draftFilters = null;
+}
+
+function renderFilterPanel() {
+  const body = document.getElementById('filterPanelBody');
+  const owners    = uniqueValues('owner');
+  const statuses  = uniqueValues('status');
+  const functions = uniqueValues('function');
+
+  const renderChecks = (facetKey, items, labelFn = x => x) => items.map(item => {
+    const v = typeof item === 'string' ? item : item.id;
+    const lbl = typeof item === 'string' ? labelFn(item) : item.label;
+    const count = processes.filter(p =>
+      facetKey === 'owner'    ? p.owner.name === v :
+      facetKey === 'status'   ? p.status === v :
+      facetKey === 'function' ? p.function === v :
+      facetKey === 'deadline' ? DEADLINE_FACETS.find(d => d.id === v)?.match(p, daysUntilDue(p)) :
+      facetKey === 'deviation' ? DEVIATION_FACETS.find(d => d.id === v)?.match(p) :
+      false
+    ).length;
+    const checked = draftFilters[facetKey].includes(v) ? 'checked' : '';
+    return `<label class="sds-check-row">
+      <input type="checkbox" ${checked} onchange="toggleFacet('${facetKey}', '${v}', this.checked)">
+      <span>${lbl}</span>
+      <span class="ck-meta">${count}</span>
+    </label>`;
+  }).join('');
+
+  const sections = [
+    { key: 'owner',     label: 'Owner',     items: owners,           open: true  },
+    { key: 'status',    label: 'Status',    items: statuses,         open: false },
+    { key: 'function',  label: 'Function',  items: functions,        open: false },
+    { key: 'deadline',  label: 'Deadline',  items: DEADLINE_FACETS,  open: false },
+    { key: 'deviation', label: 'Deviation', items: DEVIATION_FACETS, open: false },
+  ];
+  body.innerHTML = sections.map((sec, i) => {
+    const selectedN = (draftFilters[sec.key] || []).length;
+    const countBadge = selectedN ? `<span class="filter-accordion-count">${selectedN}</span>` : '';
+    return `
+    <section class="filter-section">
+      <div class="filter-accordion-item ${sec.open ? 'is-open' : ''}" id="filterAccItem-${i}" onclick="toggleFilterAccordion(${i})">
+        <span class="filter-accordion-label">${sec.label}${countBadge}</span>
+        <svg class="filter-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="filter-accordion-body">
+        ${renderChecks(sec.key, sec.items)}
+      </div>
+    </section>`;
+  }).join('');
+  updateFilterMatchCount();
+}
+
+function toggleFilterAccordion(i) {
+  const item = document.getElementById(`filterAccItem-${i}`);
+  if (item) item.classList.toggle('is-open');
+}
+
+function toggleFacet(facetKey, value, checked) {
+  if (!draftFilters) return;
+  if (checked) {
+    if (!draftFilters[facetKey].includes(value)) draftFilters[facetKey].push(value);
+  } else {
+    draftFilters[facetKey] = draftFilters[facetKey].filter(v => v !== value);
+  }
+  updateFilterMatchCount();
+  // Update the selected-count badge on the section header (preserves accordion open state)
+  const order = ['owner','status','function','deadline','deviation'];
+  const idx = order.indexOf(facetKey);
+  if (idx < 0) return;
+  const header = document.getElementById(`filterAccItem-${idx}`);
+  if (!header) return;
+  const label = header.querySelector('.filter-accordion-label');
+  if (!label) return;
+  const labelText = label.firstChild;
+  // Reset label text node, then re-append badge if needed
+  const sectionLabels = ['Owner','Status','Function','Deadline','Deviation'];
+  label.innerHTML = sectionLabels[idx] +
+    (draftFilters[facetKey].length
+      ? `<span class="filter-accordion-count">${draftFilters[facetKey].length}</span>`
+      : '');
+}
+
+function updateFilterMatchCount() {
+  const n = countWithFilters(draftFilters);
+  const el = document.getElementById('filterMatchCount');
+  if (el) el.textContent = `${n} cycle${n === 1 ? '' : 's'} match`;
+}
+
+function clearFilters() {
+  draftFilters = { owner: [], status: [], function: [], deadline: [], deviation: [] };
+  renderFilterPanel();
+}
+
+function applyFilters() {
+  activeFilters = draftFilters ? JSON.parse(JSON.stringify(draftFilters)) : activeFilters;
+  closeFilter();
+  renderFilterChips();
+  renderProcesses();
+}
+
+function removeFilter(facetKey, value) {
+  activeFilters[facetKey] = activeFilters[facetKey].filter(v => v !== value);
+  renderFilterChips();
+  renderProcesses();
+}
+
+function clearAllFilters() {
+  activeFilters = { owner: [], status: [], function: [], deadline: [], deviation: [] };
+  renderFilterChips();
+  renderProcesses();
+}
+
+function filterCount() {
+  return Object.values(activeFilters).reduce((s, arr) => s + arr.length, 0);
+}
+
+function renderFilterChips() {
+  const bar = document.getElementById('filterChipBar');
+  const n = filterCount();
+  if (n === 0) { bar.innerHTML = ''; return; }
+  const facetLabels = { owner: 'Owner', status: 'Status', function: 'Function', deadline: 'Deadline', deviation: 'Deviation' };
+  const facetValueLabel = (facetKey, v) => {
+    if (facetKey === 'deadline')  return DEADLINE_FACETS.find(d => d.id === v)?.label || v;
+    if (facetKey === 'deviation') return DEVIATION_FACETS.find(d => d.id === v)?.label || v;
+    return v;
+  };
+  const chips = [];
+  Object.keys(activeFilters).forEach(facetKey => {
+    activeFilters[facetKey].forEach(v => {
+      chips.push(`<span class="filter-chip">
+        <span class="facet">${facetLabels[facetKey]}</span>
+        <span>${facetValueLabel(facetKey, v)}</span>
+        <button class="rm" aria-label="Remove" onclick="removeFilter('${facetKey}','${v}')">×</button>
+      </span>`);
+    });
+  });
+  bar.innerHTML = `<span class="filter-chip-bar-label">${n} active filter${n === 1 ? '' : 's'}:</span>${chips.join('')}<button class="btn-clear-all-chips" onclick="clearAllFilters()">Clear all</button>`;
+}
+
+
+/* [L14] Pre-work tier helper — drives color of bar + percent text */
+function preWorkTier(pct) {
+  if (pct == null) return '';
+  if (pct <= 30) return 'tier-low';
+  if (pct <= 70) return 'tier-mid';
+  return 'tier-high';
+}
+
+/* [L13] Anomaly chip helpers */
+function tierWord(tier) {
+  if (tier === 'critical') return 'Critical';
+  if (tier === 'moderate') return 'Moderate';
+  return 'Advisory';
+}
+/* Cycle anomaly summary — single source of truth = ORG.anomalyIndex(cycleId), the
+   SAME data the landing page's anomaly dropdown uses, so the listing chip, tooltip,
+   and popover reconcile exactly with the landing (same types, counts + total).
+   Returns { total, tier } where total = unique affected employees (matches the
+   landing badge) or null when the cycle has no anomaly data yet. */
+const _ANOM_SEV = { high: 'critical', medium: 'moderate', low: 'advisory' };
+function _anomalyBreakdownFor(cycleId) {
+  if (typeof ORG === 'undefined' || !ORG.anomalyIndex) return [];
+  const { groups } = ORG.anomalyIndex(cycleId) || { groups: [] };
+  return (groups || []).map(g => ({ type: g.short || g.label, count: g.empIds.length, severity: _ANOM_SEV[g.criticality] || 'advisory' }));
+}
+function cycleAnomaly(p) {
+  // null = anomaly detection not available yet (e.g. pre-work hasn't produced data).
+  if (!p || p.anomalies === null || p.anomalies === undefined) return null;
+  // Source of truth = ORG.anomalyIndex (identical to the landing dropdown). No static
+  // fallback, so the listing count/breakdown always reconcile with the landing — incl. 0.
+  const idx = (typeof ORG !== 'undefined' && ORG.anomalyIndex) ? (ORG.anomalyIndex(p.id) || {}) : {};
+  const groups = idx.groups || [];
+  // Unique employees across the matched groups — exactly the landing's "affected" count.
+  const total = new Set(groups.flatMap(g => g.empIds || [])).size;
+  const tier = groups.some(g => g.criticality === 'high') ? 'critical'
+             : groups.some(g => g.criticality === 'medium') ? 'moderate' : 'advisory';
+  return { total, tier };
+}
+function anomalyChipTooltip(p) {
+  const a = cycleAnomaly(p);
+  const breakdown = _anomalyBreakdownFor(p.id);
+  if (!a) return 'No anomalies detected.';
+  if (breakdown.length === 0) return `${a.total} ${tierWord(a.tier).toLowerCase()} anomalies detected.`;
+  const top = breakdown.slice(0, 3).map(b => `${b.count}× ${b.type}`).join(' · ');
+  return `${a.total} affected · ${top}. Click ✦ for full breakdown.`;
+}
+
+/* Curated pending-manager copy for specific cycles — used as the preferred source
+ * for the Total Users breakdown avatar group + "Nudge all" (pendingMgrsFor()).
+ * Cycles NOT in this map derive their pending managers from ORG.pendingRatingManagers(). */
+const PENDING_MANAGERS = {
+  'cyc-newhire': [
+    { name: 'Aarav Patel',    role: 'Engineering Manager · APAC',  img: 'https://i.pravatar.cc/40?img=12' },
+    { name: 'Hannah Becker',  role: 'Sales Director · EMEA',       img: 'https://i.pravatar.cc/40?img=41' },
+    { name: 'Diego Martinez', role: 'Design Lead · LATAM',         img: 'https://i.pravatar.cc/40?img=15' },
+    { name: 'Mei Lin',        role: 'Product Manager · APAC',      img: 'https://i.pravatar.cc/40?img=20' }
+  ]
+};
+
+let managersHoverTimer = null;
+function scheduleCloseManagersPopover() {
+  clearTimeout(managersHoverTimer);
+  managersHoverTimer = setTimeout(closeManagersPopover, 180);
+}
+function cancelCloseManagersPopover() { clearTimeout(managersHoverTimer); }
+
+function closeManagersPopover() {
+  document.getElementById('managersPopover').classList.remove('is-open');
+}
+function onNudgeAllManagers(processId) {
+  const list = pendingMgrsFor(processId);
+  closeManagersPopover();
+  showToast(`Nudged ${list.length} reviewer${list.length === 1 ? '' : 's'} to submit ratings`, 'success');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.managers-popover') && !e.target.closest('.deviation-empty-mgrs') && !e.target.closest('.progress-cell') && !e.target.closest('.lobby-count')) closeManagersPopover();
+});
+
+/* ════ Total Users — unified 3-state model ════
+ * calibrated (green) ⊆ added/in-process (dark grey) ⊆ total; the remainder
+ * (total − added) is awaiting an L1 rating (light-grey track). */
+function pendingMgrsFor(cycleId) {
+  if (PENDING_MANAGERS[cycleId] && PENDING_MANAGERS[cycleId].length) return PENDING_MANAGERS[cycleId];
+  return (window.ORG && ORG.pendingRatingManagers) ? ORG.pendingRatingManagers(cycleId) : [];
+}
+
+/* Two left-aligned fills inside the light-grey .progress-bar track. */
+function usersSegHTML(p) {
+  const total = p.total || 0;
+  if (!total) return '';
+  const cal = Math.max(0, Math.min(p.calibrated || 0, total));
+  const add = Math.max(0, Math.min(p.added || 0, total));      // added ⊇ calibrated
+  const calPct = (cal / total) * 100;
+  const addPct = (Math.max(0, add - cal) / total) * 100;
+  return `<div class="progress-seg progress-seg--cal" style="width:${calPct}%"></div>`
+       + `<div class="progress-seg progress-seg--add" style="width:${addPct}%"></div>`;
+}
+
+/* Shared 3-row breakdown legend (popover here, tooltip card on the landing page). */
+function usersLegendHTML(o, mgrCount, hideMgrSub) {
+  const total = o.total || 0;
+  const cal = Math.max(0, Math.min(o.calibrated || 0, total));
+  const add = Math.max(0, Math.min(o.added || 0, total));
+  const pending = Math.max(0, add - cal);
+  const awaiting = Math.max(0, total - add);
+  mgrCount = mgrCount || 0;
+  // 3rd row can fold in the "pending on N reviewers" note as a subline. The users
+  // popover suppresses it (hideMgrSub) because it shows the reviewer avatar group instead.
+  const awaitingSub = (!hideMgrSub && awaiting > 0 && mgrCount > 0)
+    ? `<span class="tu-leg-sub">Pending on ${mgrCount} reviewer${mgrCount === 1 ? '' : 's'}</span>` : '';
+  return `<div class="tu-legend">`
+    + `<div class="tu-leg-row"><span class="tu-leg-name">Published</span><span class="tu-count">${cal}</span></div>`
+    + `<div class="tu-leg-row"><span class="tu-leg-name">Added · pending calibration</span><span class="tu-count">${pending}</span></div>`
+    + `<div class="tu-leg-row"><span class="tu-leg-name">Yet to reach calibration${awaitingSub}</span><span class="tu-count">${awaiting}</span></div>`
+    + `</div>`;
+}
+
+/* Compact breakdown popover (reuses the #managersPopover shell). The manager list
+ * + nudge moved into the View-details side panel (UsersBreakdownPanel). */
+function openUsersPopover(event, cycleId) {
+  const p = processes.find(x => x.id === cycleId);
+  if (!p) return;
+  cancelCloseManagersPopover();
+  const popover = document.getElementById('managersPopover');
+  popover.onmouseenter = cancelCloseManagersPopover;
+  popover.onmouseleave = scheduleCloseManagersPopover;
+  const awaiting = Math.max(0, (p.total || 0) - (p.added || 0));
+  const mgrs = awaiting > 0 ? pendingMgrsFor(cycleId) : [];
+  const MAX_AV = 6;
+  const avatarsHTML = mgrs.slice(0, MAX_AV).map(m =>
+      `<span class="av" style="background-image:url(${m.img})" title="${(m.name || '').replace(/"/g, '&quot;')}"></span>`).join('')
+    + (mgrs.length > MAX_AV ? `<span class="av av--more">+${mgrs.length - MAX_AV}</span>` : '');
+  popover.innerHTML = `
+    <div class="mp-body">
+      <div class="mp-eligible"><span class="mp-eligible-label">Total eligible</span><span class="mp-eligible-count">${p.total}</span></div>
+      <div class="mp-breakdown">${usersLegendHTML(p, mgrs.length, true)}</div>
+      ${mgrs.length ? `<div class="mp-mgrs">
+        <div class="cyc-card__avatars">${avatarsHTML}</div>
+        <div class="mp-mgr-note">Pending on ${mgrs.length} reviewer${mgrs.length === 1 ? '' : 's'}</div>
+      </div>` : ''}
+    </div>
+    ${mgrs.length ? `
+    <div class="mp-footer">
+      <button type="button" onclick="onNudgeAllManagers('${cycleId}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        Nudge all
+      </button>
+    </div>` : ''}
+  `;
+  const rect = event.currentTarget.getBoundingClientRect();
+  popover.style.top = `${window.scrollY + rect.bottom + 6}px`;
+  // Centre the pointer on the trigger: the caret's tip sits 20px from the popover's
+  // border-box left (1px border + 14px CSS inset + half of its 10px width), so offset
+  // left by that minus half the icon width to align it with the info-icon's centre.
+  popover.style.left = `${window.scrollX + rect.left + rect.width / 2 - 20}px`;
+  popover.style.width = `280px`;
+  requestAnimationFrame(() => popover.classList.add('is-open'));
+}
+
+/* View details → SDS side panel with the full breakdown + L1 manager list + nudge. */
+function openUsersDetailPanel(cycleId) {
+  const p = processes.find(x => x.id === cycleId);
+  if (!p) return;
+  closeManagersPopover();
+  if (window.UsersBreakdownPanel) {
+    UsersBreakdownPanel.open({
+      title: p.name,
+      calibrated: p.calibrated, added: p.added, total: p.total,
+      managers: pendingMgrsFor(cycleId)
+    });
+  }
+}
+
+/* ════ No. of Lobbies — status breakdown popover (hover the info icon) ════ */
+const LOBBY_STATUS_COLOR = {
+  success: 'var(--sds-bg-feedback-successHigh)',  // Completed
+  warning: 'var(--sds-bg-feedback-warningHigh)',  // In Progress
+  info:    'var(--sds-bg-neutralBlue-active)',     // Awaiting Approval
+  error:   'var(--sds-bg-feedback-errorHigh)',     // Paused
+  neutral: 'var(--sds-text-neutral-ghost)'         // Draft / Creating
+};
+
+/* Group a cycle's lobbies by status, preserving first-seen order. */
+function lobbyStatusBreakdown(cycleId) {
+  const lobs = (window.ORG && ORG.lobbiesForCycle) ? ORG.lobbiesForCycle(cycleId) : [];
+  const idx = {}, out = [];
+  lobs.forEach(l => {
+    const key = l.status || 'Unknown';
+    if (idx[key] == null) { idx[key] = out.length; out.push({ status: key, variant: l.statusVariant || 'neutral', count: 0 }); }
+    out[idx[key]].count++;
+  });
+  return out;
+}
+
+function openLobbyPopover(event, cycleId) {
+  const rows = lobbyStatusBreakdown(cycleId);
+  if (!rows.length) return;
+  cancelCloseManagersPopover();
+  const popover = document.getElementById('managersPopover');
+  popover.onmouseenter = cancelCloseManagersPopover;
+  popover.onmouseleave = scheduleCloseManagersPopover;
+  popover.innerHTML = `
+    <div class="mp-body">
+      <div class="mp-breakdown">
+        <div class="tu-legend">
+          ${rows.map(r => `<div class="tu-leg-row">`
+            + `<span class="tu-leg-name">${r.status}</span>`
+            + `<span class="tu-count">${r.count}</span>`
+            + `</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  const rect = event.currentTarget.getBoundingClientRect();
+  popover.style.top = `${window.scrollY + rect.bottom + 6}px`;
+  // Centre the caret on the info-icon (tip is 19px from the popover's left edge).
+  popover.style.left = `${window.scrollX + rect.left + rect.width / 2 - 20}px`;
+  popover.style.width = `240px`;
+  requestAnimationFrame(() => popover.classList.add('is-open'));
+}
+
+/* [L05] Anomaly breakdown per cycle — mock AI output */
+let anomalyHoverTimer = null;
+function scheduleCloseAnomalyPopover() {
+  clearTimeout(anomalyHoverTimer);
+  anomalyHoverTimer = setTimeout(closeAnomalyPopover, 180);
+}
+function cancelCloseAnomalyPopover() {
+  clearTimeout(anomalyHoverTimer);
+}
+
+function openAnomalyPopover(event, processId) {
+  const p = processes.find(x => x.id === processId);
+  if (!p || p.anomalies == null) return;
+  cancelCloseAnomalyPopover();
+  const breakdown = _anomalyBreakdownFor(processId);
+
+  // Header color + total adapt to the cycle's anomalyIndex (same as the landing dropdown).
+  const anom = (typeof cycleAnomaly === 'function') ? cycleAnomaly(p) : null;
+  const total = (anom && anom.total != null) ? anom.total : breakdown.reduce((s, b) => s + b.count, 0);
+  // Header uses SDS black (neutral-title) text — severity is conveyed by the pill + row dots.
+  const headColor = 'var(--sds-text-neutral-title, #202020)';
+
+  const popover = document.getElementById('anomalyPopover');
+  popover.onmouseenter = cancelCloseAnomalyPopover;
+  popover.onmouseleave = scheduleCloseAnomalyPopover;
+  popover.innerHTML = `
+    <div class="anomaly-popover-head" style="color:${headColor}">
+      <span class="anomaly-popover-head-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </span>
+      <span class="anomaly-popover-head-title">${total} ${total === 1 ? 'Anomaly' : 'Anomalies'} found</span>
+    </div>
+    <div class="anomaly-popover-body">
+      ${breakdown.length === 0
+        ? `<div style="padding:var(--sds-padding-12) var(--sds-padding-16);font-size:var(--sds-body-s-book-font-size);color:var(--sds-text-neutral-ghost);">No detailed breakdown yet.</div>`
+        : breakdown.map(b => `
+          <div class="anomaly-popover-row">
+            <span class="sev-dot sev-${b.severity}"></span>
+            <span class="label">${b.type}</span>
+            <span class="count">${b.count}</span>
+          </div>
+        `).join('')
+      }
+    </div>
+    <div class="anomaly-popover-footer">
+      <button onclick="onFilterToAnomalies('${processId}')">
+        Filter to anomaly rows
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  `;
+
+  // Position: anchor below, right-aligned to the trigger, but clamped to the viewport
+  // (the trigger can be on the left — e.g. the card-view stats row — so don't clip off-screen).
+  const trigger = event.currentTarget;
+  const rect = trigger.getBoundingClientRect();
+  const width = 340;
+  const vw = document.documentElement.clientWidth;
+  const left = Math.max(8, Math.min(rect.right - width, vw - width - 8));
+  popover.style.top = `${window.scrollY + rect.bottom + 6}px`;
+  popover.style.left = `${window.scrollX + left}px`;
+  popover.style.right = 'auto';
+  popover.style.width = `${width}px`;
+  requestAnimationFrame(() => popover.classList.add('is-open'));
+}
+
+function closeAnomalyPopover() {
+  document.getElementById('anomalyPopover').classList.remove('is-open');
+}
+
+function onFilterToAnomalies(processId) {
+  closeAnomalyPopover();
+  showToast('Opening cycle filtered to anomaly rows…', 'success');
+  setTimeout(() => window.location.href = 'calibration-landing_Preview.html?cycleId=' + processId + '&anomalies=1', 600);
+}
+
+// Close anomaly popover if user clicks anywhere outside the chip / popover
+document.addEventListener('click', e => {
+  if (!e.target.closest('.anomaly-popover') && !e.target.closest('.anomaly-chip')) closeAnomalyPopover();
+});
+
+/* [L04] Row contextual menu + confirmation modal + toast
+ * State-aware actions: Awaiting Approval rows get Approver actions on top
+ */
+
+// Icon factory
+function svgIcon(d, stroke = true) {
+  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${stroke ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="${stroke ? 2 : 0}">${d}</svg>`;
+}
+const ICONS = {
+  open:       svgIcon('<path d="M5 12h14M13 5l7 7-7 7"/>'),
+  newTab:     svgIcon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'),
+  pause:      svgIcon('<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'),
+  resume:     svgIcon('<polygon points="5 3 19 12 5 21 5 3"/>'),
+  clone:      svgIcon('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+  share:      svgIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>'),
+  notify:     svgIcon('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/>'),
+  archive:    svgIcon('<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>'),
+  markDone:   svgIcon('<polyline points="20 6 9 17 4 12"/>'),
+  closeCycle: svgIcon('<circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/>'),
+  requestChg: svgIcon('<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>'),
+  download:   svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+  auditLog:   svgIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>'),
+};
+
+// Build menu items based on row state
+function buildRowMenuItems(p) {
+  // Standard row actions for every calibration process.
+  return [
+    { id: 'share',           label: 'Share link',                icon: ICONS.share },
+    { id: 'open-new-tab',    label: 'Open in new tab',           icon: ICONS.newTab },
+    { id: 'download-status', label: 'Download status report',    icon: ICONS.download },
+    { id: 'download-audit',  label: 'Download Audit log report', icon: ICONS.download },
+    { id: 'view-audit',      label: 'View Audit log',            icon: ICONS.auditLog },
+    { id: 'notify',          label: 'Notify Owner',              icon: ICONS.notify },
+    { id: 'notify-managers', label: 'Notify Managers',           icon: ICONS.notify },
+  ];
+}
+
+let activeMenuProcessId = null;
+let pendingAction = null;
+
+function openRowMenu(event, processId) {
+  const p = processes.find(x => x.id === processId);
+  if (!p) return;
+  activeMenuProcessId = processId;
+  const items = buildRowMenuItems(p);
+  const menu = document.getElementById('rowMenu');
+  menu.innerHTML = items.map(it => {
+    if (it.separator) return `<div class="row-menu-divider"></div>`;
+    if (it.section)   return `<div class="row-menu-section-label">${it.section}</div>`;
+    return `<button class="row-menu-item ${it.danger ? 'is-danger' : ''}" onclick="onRowMenuClick('${it.id}')">${it.icon}<span>${it.label}</span></button>`;
+  }).join('');
+
+  // Position menu near the trigger (3-dot). Measure the real menu size (it's laid out
+  // even at opacity:0) so its right edge aligns precisely with the kebab.
+  const trigger = event.currentTarget;
+  const rect = trigger.getBoundingClientRect();
+  const mw = menu.offsetWidth || 240;
+  const mh = menu.offsetHeight || 0;
+  let left = window.scrollX + rect.right - mw;          // right edge aligned to the kebab
+  left = Math.max(window.scrollX + 8, left);            // keep on-screen
+  let top = window.scrollY + rect.bottom + 4;
+  if (rect.bottom + 4 + mh > window.innerHeight - 8) {  // flip above when it would overflow
+    top = window.scrollY + rect.top - mh - 4;
+  }
+  menu.style.top = `${top}px`;
+  menu.style.left = `${left}px`;
+  menu.style.right = 'auto';
+  requestAnimationFrame(() => menu.classList.add('is-open'));
+}
+
+function closeRowMenu() {
+  document.getElementById('rowMenu').classList.remove('is-open');
+  activeMenuProcessId = null;
+}
+
+// Close menu on outside click / Escape
+document.addEventListener('click', e => {
+  if (!e.target.closest('.row-menu') && !e.target.closest('.three-dots')) closeRowMenu();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeRowMenu(); closeConfirm(); }
+});
+
+// Action click → either run instantly or open confirm modal
+function onRowMenuClick(actionId) {
+  const p = processes.find(x => x.id === activeMenuProcessId);
+  if (!p) return;
+  closeRowMenu();
+
+  // Quick actions (no confirm)
+  if (actionId === 'open') { window.location.href = 'calibration-landing_Preview.html?cycleId=' + p.id; return; }
+  if (actionId === 'open-new-tab') { window.open('calibration-landing_Preview.html?cycleId='+p.id,'_blank'); return; }
+  if (actionId === 'share')  { showToast('Link copied to clipboard', 'success'); return; }
+  if (actionId === 'notify') { showToast(`Notified ${p.owner.name}`, 'success'); return; }
+  if (actionId === 'notify-managers') {
+    let n = 0;
+    try { n = (window.ORG && ORG.managersForCycle ? ORG.managersForCycle(p.id) : []).length; } catch (_) {}
+    showToast(n ? `Notified ${n} reporting manager${n === 1 ? '' : 's'}` : 'Reporting managers notified', 'success');
+    return;
+  }
+  if (actionId === 'clone')  { showToast(`"${p.name}" cloned. New draft created.`, 'success'); return; }
+  if (actionId === 'download-status') { showToast('Status report download started', 'success'); return; }
+  if (actionId === 'download-audit')  { showToast('Audit log report download started', 'success'); return; }
+  if (actionId === 'view-audit')      { showToast(`Opening audit log for "${p.name}"`); return; }
+
+  // Confirm-required actions
+  pendingAction = { processId: p.id, actionId };
+  const config = confirmConfigFor(p, actionId);
+  document.getElementById('confirmTitle').textContent = config.title;
+  document.getElementById('confirmBody').innerHTML = config.body;
+  const btn = document.getElementById('confirmActionBtn');
+  btn.textContent = config.confirmLabel;
+  btn.className = config.danger ? 'sds-btn-danger' : 'sds-btn-primary';
+
+  document.getElementById('confirmBackdrop').classList.add('is-open');
+  document.getElementById('confirmModal').classList.add('is-open');
+}
+
+function confirmConfigFor(p, actionId) {
+  const summary = `<div class="confirm-summary"><strong>${p.name}</strong><br>Owner: ${p.owner.name} · ${p.calibrated}/${p.total} Calibrated</div>`;
+  switch (actionId) {
+    case 'mark-done':
+      return { title: 'Mark cycle as done?', confirmLabel: 'Mark as done', danger: false,
+        body: `Acknowledges that you've reviewed this cycle as approver. The cycle will move to <strong>Closed</strong> and downstream comp planning can proceed.${summary}` };
+    case 'request-changes':
+      return { title: 'Request changes?', confirmLabel: 'Request changes', danger: false,
+        body: `The cycle owner will be notified that you need changes before approval. Cycle stays in <strong>Awaiting Approval</strong>.${summary}` };
+    case 'close-cycle':
+      return { title: 'Close cycle?', confirmLabel: 'Close cycle', danger: true,
+        body: `This will close the cycle and all its lobbies. Ratings will be locked. <strong>This cannot be undone.</strong>${summary}` };
+    case 'pause':
+      return { title: 'Pause cycle?', confirmLabel: 'Pause cycle', danger: false,
+        body: `No further rating changes will be accepted until you resume. Lobbies stay intact.${summary}` };
+    case 'resume':
+      return { title: 'Resume cycle?', confirmLabel: 'Resume cycle', danger: false,
+        body: `Cycle will return to <strong>In Progress</strong>. Lobbies will accept ratings again.${summary}` };
+    case 'archive':
+      return { title: 'Archive cycle?', confirmLabel: 'Archive', danger: true,
+        body: `The cycle will be removed from active views and moved to Closed.${summary}` };
+    default:
+      return { title: 'Confirm action', confirmLabel: 'Confirm', danger: false, body: `Are you sure?${summary}` };
+  }
+}
+
+function closeConfirm() {
+  document.getElementById('confirmBackdrop').classList.remove('is-open');
+  document.getElementById('confirmModal').classList.remove('is-open');
+  pendingAction = null;
+}
+
+function executeConfirm() {
+  if (!pendingAction) return;
+  const p = processes.find(x => x.id === pendingAction.processId);
+  if (!p) { closeConfirm(); return; }
+
+  switch (pendingAction.actionId) {
+    case 'mark-done':
+      p.status = 'Completed'; p.statusVariant = 'success';
+      p.scopes = p.scopes.filter(s => s !== 'approvals' && s !== 'active').concat('closed');
+      showToast(`"${p.name}" marked as done`, 'success');
+      break;
+    case 'request-changes':
+      p.status = 'In Progress'; p.statusVariant = 'warning';
+      p.scopes = p.scopes.filter(s => s !== 'approvals').concat('active');
+      showToast(`Owner notified — changes requested on "${p.name}"`, 'success');
+      break;
+    case 'close-cycle':
+      p.status = 'Closed'; p.statusVariant = 'neutral';
+      p.scopes = ['closed'];
+      showToast(`"${p.name}" closed`);
+      break;
+    case 'pause':
+      p.status = 'Paused'; p.statusVariant = 'error';
+      showToast(`"${p.name}" paused`);
+      break;
+    case 'resume':
+      p.status = 'In Progress'; p.statusVariant = 'warning';
+      showToast(`"${p.name}" resumed`, 'success');
+      break;
+    case 'archive':
+      p.scopes = ['closed'];
+      showToast(`"${p.name}" archived`);
+      break;
+  }
+  closeConfirm();
+  renderProcesses();
+}
+
+// SDS Toast helper — node-id=6673-141814
+// Top-centered, white icon circle + message + close X, auto-dismiss after 2s.
+const _TOAST_ICONS = {
+  default: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="7.2" y="7" width="1.6" height="5.5" rx=".8" fill="currentColor"/><circle cx="8" cy="4.6" r="1" fill="currentColor"/></svg>',
+  success: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4.2 8.4l2.6 2.6L12 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  error:   '<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+};
+function showToast(message, variant) {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const v = (variant === 'success' || variant === 'error') ? variant : 'default';
+  const toast = document.createElement('div');
+  toast.className = `toast${v !== 'default' ? ' toast--' + v : ''}`;
+  toast.innerHTML =
+    `<span class="toast__icon">${_TOAST_ICONS[v]}</span>` +
+    `<span class="toast__msg">${message}</span>` +
+    `<button class="toast__close" aria-label="Dismiss" onclick="this.closest('.toast').remove()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('is-exiting');
+    setTimeout(() => toast.remove(), 230);
+  }, 2000);
+}
+
+/* [L08] Org-level rationale mode — shared sessionStorage with Landing + Lobby */
+function getRationaleMode() { return sessionStorage.getItem('calibration.rationaleMode') || 'optional'; }
+function setRationaleMode(mode) { sessionStorage.setItem('calibration.rationaleMode', mode); }
+
+function openSettings() {
+  const current = getRationaleMode();
+  document.querySelectorAll('#rationaleRadioGroup .sds-radio').forEach(r => {
+    const v = r.dataset.value;
+    r.classList.toggle('is-selected', v === current);
+    r.querySelector('input').checked = v === current;
+  });
+  const scale = (window.ORG && ORG.getRatingScale) ? ORG.getRatingScale() : 'number';
+  document.querySelectorAll('#ratingScaleRadioGroup .sds-radio').forEach(r => {
+    const v = r.dataset.value;
+    r.classList.toggle('is-selected', v === scale);
+    r.querySelector('input').checked = v === scale;
+  });
+  const panel = document.getElementById('settingsPanel');
+  panel.hidden = false;
+  requestAnimationFrame(() => {
+    panel.classList.add('is-open');
+    document.getElementById('settingsBackdrop').classList.add('is-open');
+  });
+}
+
+function closeSettings() {
+  const panel = document.getElementById('settingsPanel');
+  panel.classList.remove('is-open');
+  document.getElementById('settingsBackdrop').classList.remove('is-open');
+  setTimeout(() => { panel.hidden = true; }, 280);
+}
+
+function saveSettings() {
+  const selected = document.querySelector('#rationaleRadioGroup .sds-radio.is-selected');
+  if (selected) setRationaleMode(selected.dataset.value);
+  const scaleSel = document.querySelector('#ratingScaleRadioGroup .sds-radio.is-selected');
+  if (scaleSel && window.ORG && ORG.setRatingScale) ORG.setRatingScale(scaleSel.dataset.value);
+  closeSettings();
+  renderProcesses();  // reflect the new scale (deviation band tooltips) immediately
+  if (typeof showToast === 'function') showToast('Settings saved', 'success');
+}
+
+// Radio interaction — scoped to the clicked radio's own group
+document.addEventListener('click', e => {
+  const radio = e.target.closest('.sds-radio-group .sds-radio');
+  if (!radio) return;
+  const group = radio.closest('.sds-radio-group');
+  group.querySelectorAll('.sds-radio').forEach(r => r.classList.remove('is-selected'));
+  radio.classList.add('is-selected');
+  const input = radio.querySelector('input');
+  if (input) input.checked = true;
+});
+
+/* [L02] Client-side search filter on process name + owner name */
+function onSearchInput(value) {
+  searchTerm = (value || '').trim().toLowerCase();
+  renderProcesses();
+}
+
+function matchesSearch(p) {
+  if (!searchTerm) return true;
+  return p.name.toLowerCase().includes(searchTerm)
+      || (p.owner && p.owner.name.toLowerCase().includes(searchTerm))
+      || (p.owner && p.owner.role.toLowerCase().includes(searchTerm));
+}
+
+/* [L06] Tab counts derive from the data, narrowed by current search + filters */
+function renderTabCounts() {
+  document.querySelectorAll('.listing-tab .count').forEach(el => {
+    const scope = el.dataset.countScope;
+    const n = processes.filter(p => p.scopes.includes(scope) && matchesSearch(p) && matchesFilter(p)).length;
+    el.textContent = n;
+  });
+}
+
+/* — Relative due-date formatting — */
+function formatDate(iso) {
+  const d = new Date(iso);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${String(d.getDate()).padStart(2,'0')}-${months[d.getMonth()]}-${d.getFullYear()}`;
+}
+function dueRelative(iso, status) {
+  const d = new Date(iso);
+  const diff = Math.round((d - TODAY) / (1000 * 60 * 60 * 24));
+  if (status === 'Completed') return { text:'On time', cls:'' };
+  if (diff < 0)  return { text:`${Math.abs(diff)}d overdue`, cls:'is-overdue' };
+  if (diff === 0) return { text:'Due today', cls:'is-overdue' };
+  if (diff <= 3) return { text:`Due in ${diff}d`, cls:'is-soon' };
+  return { text:`Due in ${diff}d`, cls:'' };
+}
+
+/* Owner cell — single owner shows avatar + name; multiple owners show an SDS avatar
+ * group with the full owner list in an SDS tooltip on hover. */
+function ownerCellHTML(p) {
+  const owners = (p.owners && p.owners.length) ? p.owners : [p.owner];
+  if (owners.length <= 1) {
+    return `<div class="owner-cell">
+      <div class="owner-avatar" style="background-image:url(${p.owner.img})"></div>
+      <div class="owner-name"><strong>${p.owner.name}</strong></div>
+    </div>`;
+  }
+  const MAX = 3;
+  const avatars = owners.slice(0, MAX).map(o =>
+      `<span class="av" style="background-image:url(${o.img})"></span>`).join('')
+    + (owners.length > MAX ? `<span class="av av--more">+${owners.length - MAX}</span>` : '');
+  return `<div class="owner-cell owner-cell--multi" tabindex="0" aria-label="${owners.length} owners"
+      onmouseenter="openOwnersPopover(event,'${p.id}')" onmouseleave="scheduleCloseManagersPopover()"
+      onfocus="openOwnersPopover(event,'${p.id}')" onblur="scheduleCloseManagersPopover()">
+    <div class="cyc-card__avatars">${avatars}</div>
+  </div>`;
+}
+/* Owner avatar-list popover — two sections (Owners · Restricted admins), each an
+ * avatar list (avatar + name + role), separated by a divider.
+ * Reuses the shared #managersPopover shell + its close timers. */
+function openOwnersPopover(event, cycleId) {
+  const p = processes.find(x => x.id === cycleId);
+  if (!p) return;
+  const owners = (p.owners && p.owners.length) ? p.owners : [p.owner];
+  const admins = p.restrictedAdmins || [];
+  cancelCloseManagersPopover();
+  const popover = document.getElementById('managersPopover');
+  popover.onmouseenter = cancelCloseManagersPopover;
+  popover.onmouseleave = scheduleCloseManagersPopover;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[c]));
+  const rowsFor = list => list.map(o => `
+    <div class="mp-row">
+      <span class="av" style="background-image:url(${o.img})"></span>
+      <span class="mp-text">
+        <span class="mp-name">${esc(o.name)}</span>
+        <span class="mp-sub">${esc(o.role)}</span>
+      </span>
+    </div>`).join('');
+  const section = (title, list) => `
+    <div class="mp-section">
+      <div class="mp-section-title">${title}</div>
+      ${list.length ? `<div class="mp-avatars">${rowsFor(list)}</div>` : `<div class="mp-empty">None</div>`}
+    </div>`;
+  popover.innerHTML = `<div class="mp-body">${section('Owners', owners)}${section('Restricted admins', admins)}</div>`;
+  const rect = event.currentTarget.getBoundingClientRect();
+  popover.style.top = `${window.scrollY + rect.bottom + 8}px`;
+  popover.style.left = `${window.scrollX + rect.left}px`;
+  popover.style.width = '260px';
+  requestAnimationFrame(() => popover.classList.add('is-open'));
+}
+
+function renderProcesses() {
+  renderTabCounts();
+  renderFilterChips();
+  const body = document.getElementById('processBody');
+  // Scope tabs were removed — the listing now shows every calibration process
+  // (active, drafts, approvals, closed, mine), filtered only by search + facets.
+  const rows = processes.filter(p => matchesSearch(p) && matchesFilter(p));
+  renderProcessCards(rows);  // [Iteration 2] keep the card view in sync with the same filtered rows
+  if (rows.length === 0) {
+    const msg = searchTerm
+      ? `No cycles match "${searchTerm}".`
+      : 'No calibration processes.';
+    body.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:48px;color:var(--sds-text-neutral-ghost);font-size:var(--sds-body-m-book-font-size);">${msg}</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(p => {
+    const devVal = cycleDeviation(p);
+    const dc = devClass(devVal);
+    const anom = cycleAnomaly(p);
+    return `<tr data-process-id="${p.id}" onclick="window.location.href='calibration-landing_Preview.html?cycleId=${p.id}'">
+      <td>
+        <a class="process-name" onclick="event.stopPropagation();window.location.href='calibration-landing_Preview.html?cycleId=${p.id}'">${p.name}</a>
+        <div class="process-meta">
+          Created on: ${formatDate(p.created)}
+        </div>
+      </td>
+      <td>${ownerCellHTML(p)}</td>
+      <td class="col-status"><span class="sds-status-tag sds-status-tag--${p.statusVariant}">${p.status}</span></td>
+      <td class="progress-cell">
+        <div class="progress-text">${p.calibrated}/${p.total} Calibrated <span class="info-icon" tabindex="0" onmouseenter="openUsersPopover(event, '${p.id}')" onmouseleave="scheduleCloseManagersPopover()" onfocus="openUsersPopover(event, '${p.id}')" onblur="scheduleCloseManagersPopover()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span></div>
+        <div class="progress-bar progress-bar--seg">${usersSegHTML(p)}</div>
+      </td>
+      <td>
+        <div class="lobby-count">
+          <span>${p.lobbies}</span>
+          ${p.lobbies > 0 ? `<span class="info-icon" tabindex="0" onmouseenter="openLobbyPopover(event, '${p.id}')" onmouseleave="scheduleCloseManagersPopover()" onfocus="openLobbyPopover(event, '${p.id}')" onblur="scheduleCloseManagersPopover()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>` : ''}
+        </div>
+      </td>
+      <td>
+        ${p.deviation === null
+          ? (p.distributionEnabled === false
+              /* Distribution switched off for this process — a different story from "not
+                 calculable yet", so it gets its own reason rather than the pending one. */
+              ? `<span class="deviation-empty">Not enabled <span class="info-icon" tabindex="0" data-tooltip="Rating distribution is switched off for this calibration process — no target curve is configured, so there is no deviation to track."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span></span>`
+              : `<span class="deviation-empty">-- <span class="info-icon" tabindex="0" data-tooltip="Deviation can be calculated when all managers submit their ratings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span></span>`)
+          : `<div class="deviation-cell">${sparkline(p)}<span class="deviation-val ${dc}">${devVal}%</span></div>`}
+      </td>
+      <td>
+        ${(anom === null || anom.total === 0)
+          ? `<span class="deviation-empty">-- <span class="info-icon" tabindex="0" data-tooltip="${anom === null ? 'Available after employees are added and pre-work begins' : 'No anomalies found'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span></span>`
+          : `<div class="anomalies-cell">
+              <span class="anomaly-chip anomaly-chip--${anom.tier}" tabindex="0"
+                    onmouseenter="openAnomalyPopover(event, '${p.id}')"
+                    onmouseleave="scheduleCloseAnomalyPopover()"
+                    onfocus="openAnomalyPopover(event, '${p.id}')"
+                    onblur="scheduleCloseAnomalyPopover()">
+                <span class="sev-dot" aria-hidden="true"></span>
+                <span>${anom.total}</span>
+                <span class="tier-word">${tierWord(anom.tier)}</span>
+              </span>
+            </div>`}
+      </td>
+      <td class="col-due">
+        <div class="due-cell">
+          <span class="due-date">${formatDate(p.due)}</span>
+        </div>
+      </td>
+      <td class="col-action"><span class="three-dots" onclick="event.stopPropagation();openRowMenu(event, '${p.id}')" role="button" aria-label="Row actions">⋮</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ════ [Listing Iteration 2] Card view ════
+ * A purely visual alternate of the table — same `rows`, same data, same helpers
+ * (cycleDeviation/devClass/cycleAnomaly/PENDING_MANAGERS/openAnomalyPopover/onNudgeAllManagers).
+ * No data or functionality changes. */
+
+/* Larger distribution curve for the card (echoes the table sparkline, scaled up). */
+function cardSparkline(p) {
+  const w = 220, h = 60, padX = 2, padTop = 4, baseY = h - 2;
+  const xMin = 1, xMax = 5;
+  let avg = 3.5, sd = 0.7;
+  const ratings = cycleRatings(p.id);
+  if (ratings.length) { const s = gaussianStats(ratings); avg = s.avg; sd = Math.max(s.sd, 0.45); }
+  const xs = x => padX + ((x - xMin) / (xMax - xMin)) * (w - padX * 2);
+  const STEPS = 60, idealPts = [], teamPts = [];
+  for (let i = 0; i <= STEPS; i++) {
+    const x = xMin + (xMax - xMin) * (i / STEPS);
+    idealPts.push([x, gaussian(x, 3, 0.9)]);
+    teamPts.push([x, gaussian(x, avg, sd)]);
+  }
+  const maxY = Math.max(...idealPts.map(pt => pt[1]), ...teamPts.map(pt => pt[1]), 0.0001);
+  const ys = y => padTop + (1 - y / maxY) * (baseY - padTop);
+  const line = pts => pts.map((pt, i) => (i === 0 ? 'M' : 'L') + xs(pt[0]).toFixed(1) + ',' + ys(pt[1]).toFixed(1)).join(' ');
+  const area = pts => `${line(pts)} L${xs(xMax).toFixed(1)},${baseY} L${xs(xMin).toFixed(1)},${baseY} Z`;
+  const TEAM = 'var(--sds-bg-feedback-successHigh)', IDEAL = '#3B82F6';
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${area(idealPts)}" fill="rgba(59,130,246,0.10)" stroke="none"/>
+    <path d="${area(teamPts)}"  fill="rgba(0,162,81,0.12)"  stroke="none"/>
+    <path class="cyc-spark__line" d="${line(idealPts)}" fill="none" stroke="${IDEAL}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="cyc-spark__line" d="${line(teamPts)}"  fill="none" stroke="${TEAM}"  stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function renderProcessCards(rows) {
+  const host = document.getElementById('cycCards');
+  if (!host) return;
+  if (!rows.length) {
+    const msg = searchTerm ? `No cycles match "${searchTerm}" in this scope.` : 'No cycles in this scope.';
+    host.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--sds-text-neutral-ghost);font-size:var(--sds-body-m-book-font-size);">${msg}</div>`;
+    return;
+  }
+  host.innerHTML = rows.map(p => {
+    const go = `window.location.href='calibration-landing_Preview.html?cycleId=${p.id}'`;
+    const devVal = cycleDeviation(p);
+    const anom = cycleAnomaly(p);
+
+    let body;
+    if (p.distributionEnabled === false) {
+      /* Rating distribution is switched off for this process — distinct from "not ready yet":
+         there is no curve coming, so say so plainly rather than leaving a pending-looking
+         placeholder. The deviation stat is dropped too (see below): with no target curve
+         configured there's nothing to deviate from. */
+      body = `<div class="cyc-card__prog cyc-card__prog--nodist">
+        <div class="cyc-card__nodist">
+          <svg class="cyc-card__nodist-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 17c3-6 5-9 7-9s3 6 6 6 3-3 5-6"/><line x1="3" y1="3" x2="21" y2="21"/>
+          </svg>
+          <div class="cyc-card__nodist-title">Rating distribution is off</div>
+          <div class="cyc-card__mgr-note">This process is configured without a target distribution, so there's no curve or deviation to track.</div>
+        </div>
+      </div>`;
+    } else if (devVal === null) {
+      // Not-yet-activated (e.g. "Creating…"): show the pending-reviewer pile + a
+      // Nudge-all affordance only. No calibrated count / progress bar at this stage.
+      const mgrs = pendingMgrsFor(p.id);
+      body = `<div class="cyc-card__prog">
+        <div class="cyc-card__mgrs">
+          ${mgrs && mgrs.length ? `<div class="cyc-card__avatars">
+            ${mgrs.slice(0, 4).map(m => `<span class="av" style="background-image:url(${m.img})"></span>`).join('')}
+            ${mgrs.length > 4 ? `<span class="av av--more">+${mgrs.length - 4}</span>` : ''}
+          </div>` : ''}
+          <div class="cyc-card__mgr-note">${mgrs && mgrs.length ? `${mgrs.length} reviewer${mgrs.length > 1 ? 's are' : ' is'} yet to submit their final ratings` : 'Calibration insights not available yet'}</div>
+          ${mgrs && mgrs.length ? `<button class="cyc-card__nudge" type="button" onclick="event.stopPropagation();onNudgeAllManagers('${p.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Nudge all
+          </button>` : ''}
+        </div>
+      </div>`;
+    } else {
+      // Activated: neutral grey distribution chart holding only the curve now — the
+      // deviation figure moved inline into the stats row below the graph, so the chart
+      // box (flex:1) can stretch taller to fill the card when no anomaly banner follows.
+      body = `<div class="cyc-card__chart">
+        ${cardSparkline(p)}
+        <div class="cyc-card__legend" aria-hidden="true">
+          <span class="cyc-lg"><span class="cyc-lg-swatch cyc-lg-swatch--ideal"></span>Ideal</span>
+          <span class="cyc-lg"><span class="cyc-lg-swatch cyc-lg-swatch--current"></span>Current</span>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="cyc-card" onclick="${go}">
+      <div class="cyc-card__header">
+        <a class="cyc-card__title" onclick="event.stopPropagation();${go}">${p.name}</a>
+        <button class="cyc-card__kebab" type="button" aria-label="Card actions" onclick="event.stopPropagation();openRowMenu(event,'${p.id}')">⋮</button>
+      </div>
+      <div class="cyc-card__meta-row">
+        ${ownerCellHTML(p)}
+      </div>
+      ${body}
+      <div class="cyc-card__stats">
+        <div class="cyc-card__stat"><span class="cyc-card__stat-num">${p.calibrated}/${p.total}<span class="info-icon" tabindex="0" onclick="event.stopPropagation()" onmouseenter="openUsersPopover(event, '${p.id}')" onmouseleave="scheduleCloseManagersPopover()" onfocus="openUsersPopover(event, '${p.id}')" onblur="scheduleCloseManagersPopover()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span></span><span class="cyc-card__stat-lbl">Users Calibrated</span></div>
+        <div class="cyc-card__stat"><span class="cyc-card__stat-num">${p.lobbiesCalibrated || 0}/${p.lobbies}${p.lobbies > 0 ? `<span class="info-icon" tabindex="0" onclick="event.stopPropagation()" onmouseenter="openLobbyPopover(event, '${p.id}')" onmouseleave="scheduleCloseManagersPopover()" onfocus="openLobbyPopover(event, '${p.id}')" onblur="scheduleCloseManagersPopover()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>` : ''}</span><span class="cyc-card__stat-lbl">Lobbies Calibrated</span></div>
+        ${devVal !== null ? `<div class="cyc-card__stat cyc-card__stat--dev"><span class="cyc-card__stat-num cyc-card__stat-num--dev cyc-dev-${devClass(devVal)}">${devVal}%</span><span class="cyc-card__stat-lbl">Overall Deviation</span></div>` : ''}
+      </div>
+      ${(anom && anom.total > 0) ? `<div class="cyc-card__anom-banner" tabindex="0" role="button" aria-label="${anom.total} anomalies detected" onclick="event.stopPropagation();openAnomalyPopover(event,'${p.id}')" onmouseenter="openAnomalyPopover(event,'${p.id}')" onmouseleave="scheduleCloseAnomalyPopover()" onfocus="openAnomalyPopover(event,'${p.id}')" onblur="scheduleCloseAnomalyPopover()">
+        <svg class="cyc-card__anom-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 21h22Z"/><path d="M12 9v4m0 3v1" stroke="#fff" stroke-width="2" fill="none"/></svg>
+        <span class="cyc-card__anom-banner-text"><strong>${anom.total}</strong> Anomalies Detected</span>
+        <span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+/* View toggle — 1 = table (default), 2 = cards. Persists across reloads. */
+function setListingView(n) {
+  if (n !== 1 && n !== 2) n = 1;
+  try { localStorage.setItem('calibration.listingView', String(n)); } catch (_) {}
+  const tbl = document.getElementById('processTableWrap');
+  const cards = document.getElementById('cycCards');
+  if (tbl) tbl.hidden = (n === 2);
+  if (cards) cards.hidden = (n !== 2);
+  document.querySelectorAll('.view-switch__btn').forEach(b => b.classList.toggle('is-active', Number(b.dataset.view) === n));
+}
+(function initListingView() {
+  /* Always open on the tile (card) view. The switch is hidden, so a persisted value would
+     strand anyone on the layout they last picked with no way back — pinning it keeps the
+     listing predictable. setListingView(1) still works if called directly. */
+  setListingView(2);
+})();
+
+renderProcesses();
+</script>
+
+</body>
+</html>

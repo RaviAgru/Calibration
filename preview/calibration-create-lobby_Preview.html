@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Lobby — Talent Calibration</title>
+<style>
+@font-face { font-family:'DarwinSans'; font-weight:300 400; font-display:swap; src:url('../fonts/DarwinSans-Book.otf') format('opentype'); }
+@font-face { font-family:'DarwinSans'; font-weight:500; font-display:swap; src:url('../fonts/DarwinSans-Medium.otf') format('opentype'); }
+@font-face { font-family:'DarwinSans'; font-weight:700; font-display:swap; src:url('../fonts/DarwinSans-Bold.otf') format('opentype'); }
+
+:root {
+  /* Typography */
+  --sds-body-m-medium-font-size:14px; --sds-body-m-medium-font-weight:500; --sds-body-m-medium-line-height:18px;
+  --sds-body-m-book-font-size:14px;   --sds-body-m-book-font-weight:400;   --sds-body-m-book-line-height:18px;
+  --sds-body-s-medium-font-size:12px; --sds-body-s-medium-font-weight:500; --sds-body-s-medium-line-height:16px;
+  --sds-body-s-book-font-size:12px;   --sds-body-s-book-font-weight:400;   --sds-body-s-book-line-height:16px;
+  --sds-title-xxs-bold-font-size:16px;--sds-title-xxs-bold-font-weight:700;--sds-title-xxs-bold-line-height:20px;
+  --sds-title-xs-bold-font-size:20px; --sds-title-xs-bold-font-weight:700; --sds-title-xs-bold-line-height:24px;
+  --sds-caption-medium-font-size:10px;--sds-caption-medium-font-weight:500;--sds-caption-medium-line-height:14px;
+
+  /* Background */
+  --sds-bg-primary-active:#202020; --sds-bg-primary-hover:#4d4d4d; --sds-bg-primary-disabled:#e9e9e9;
+  --sds-bg-neutralWhite-default:#ffffff;
+  --sds-bg-neutralGrey-light1:#fbfbfb; --sds-bg-neutralGrey-light2:#f6f6f6; --sds-bg-neutralGrey-light3:#f2f2f2;
+  --sds-bg-neutralGrey-hover:#e9e9e9; --sds-bg-neutralGrey-default:#d2d2d2;
+  --sds-bg-neutralBlue-light1:#f5faff; --sds-bg-neutralBlue-default:#d9efff; --sds-bg-neutralBlue-active:#0183ff;
+  --sds-bg-feedback-successLow:#e5f6ee; --sds-bg-feedback-successHigh:#00a251;
+  --sds-bg-feedback-errorLow:#ffe9e9; --sds-bg-feedback-errorHigh:#ff2323;
+  --sds-bg-feedback-warningLow:#fff7e5; --sds-bg-feedback-warningHigh:#ffad0d;
+  --sds-bg-feedback-infoLow:#d0ebff;
+  --sds-bg-overlay-blanket:rgba(32,32,32,0.48);
+
+  /* Border */
+  --sds-border-primary-default:#a6a6a6; --sds-border-primary-subtle:#e9e9e9;
+  --sds-border-neutralGrey-light2:#e9e9e9; --sds-border-neutralGrey-light3:#d2d2d2; --sds-border-neutralGrey-hover:#797979;
+  --sds-border-neutralBlue-active:#0183ff; --sds-border-feedback-successMid:#99dab9;
+  --sds-border-feedback-warningMid:#ffdf9e; --sds-border-feedback-errorMid:#ffa7a7;
+  --sds-border-feedback-infoMid:#8bc1ff;
+
+  /* Text */
+  --sds-text-neutral-title:#202020; --sds-text-neutral-label:#4d4d4d; --sds-text-neutral-body:#202020;
+  --sds-text-neutral-ghost:#797979; --sds-text-neutral-disabled:#a6a6a6;
+  --sds-text-neutralBlue-active:#0183ff;
+  --sds-text-feedback-error:#ff2323; --sds-text-feedback-success:#00a251; --sds-text-feedback-warning:#ffad0d;
+
+  /* Icon */
+  --sds-icon-neutral-default:#797979; --sds-icon-neutral-hover:#202020;
+
+  /* Spacing */
+  --sds-gap-4:4px; --sds-gap-6:6px; --sds-gap-8:8px; --sds-gap-12:12px;
+  --sds-gap-16:16px; --sds-gap-20:20px; --sds-gap-24:24px;
+  --sds-padding-4:4px; --sds-padding-6:6px; --sds-padding-8:8px; --sds-padding-12:12px;
+  --sds-padding-16:16px; --sds-padding-20:20px; --sds-padding-24:24px; --sds-padding-28:28px;
+
+  /* Radius */
+  --sds-border-radius-2:2px; --sds-border-radius-4:4px; --sds-border-radius-8:8px;
+  --sds-border-radius-24:24px; --sds-border-radius-full:999px;
+
+  --sds-global-header-height:56px; --sds-sub-nav-height:48px;
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+html, body { height:100%; }
+body {
+  font-family:'DarwinSans','Segoe UI',sans-serif;
+  background:var(--sds-bg-neutralGrey-light2);
+  color:var(--sds-text-neutral-body);
+  font-size:var(--sds-body-m-book-font-size);
+  font-weight:var(--sds-body-m-book-font-weight);
+  line-height:var(--sds-body-m-book-line-height);
+  display:flex; flex-direction:column; min-height:100vh;
+}
+a { text-decoration:none; color:inherit; }
+
+/* Global header */
+.sds-global-header { height:var(--sds-global-header-height); background:var(--sds-bg-neutralWhite-default);
+  border-bottom:1px solid var(--sds-border-neutralGrey-light2);
+  display:flex; align-items:center; gap:var(--sds-gap-24); padding:0 var(--sds-padding-24);
+  flex:0 0 auto; }
+.sds-app-switcher { display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+.sds-app-switcher-img { height:20px; width:auto; display:block; }
+.sds-brand { display:flex; align-items:center; gap:var(--sds-gap-4); font-weight:700;
+  font-size:var(--sds-title-xs-bold-font-size); }
+.sds-brand-mark { width:24px; height:24px; border-radius:var(--sds-border-radius-4);
+  border:2px solid var(--sds-bg-neutralBlue-active); color:var(--sds-text-neutralBlue-active);
+  display:flex; align-items:center; justify-content:center; font-weight:900; }
+.sds-brand-text { color:var(--sds-text-neutral-title); }
+.sds-brand-text .accent { color:var(--sds-text-neutralBlue-active); }
+.sds-brand-img { height:28px; width:auto; display:block; }
+.sds-global-search { flex:1; max-width:480px; height:40px;
+  border:1px solid var(--sds-border-primary-default);
+  border-radius:var(--sds-border-radius-full); background:var(--sds-bg-neutralWhite-default);
+  display:flex; align-items:center; gap:var(--sds-gap-8); padding:0 var(--sds-padding-16); }
+.sds-global-search input { flex:1; border:none; outline:none; font-family:inherit;
+  font-size:var(--sds-body-m-book-font-size); background:transparent; }
+.sds-global-search input::placeholder { color:var(--sds-text-neutral-ghost); }
+.sds-global-search svg { color:var(--sds-icon-neutral-default); }
+.sds-header-actions { display:flex; align-items:center; gap:var(--sds-gap-20); margin-left:auto; }
+.sds-icon-btn { position:relative; color:var(--sds-icon-neutral-default); background:transparent; border:none; cursor:pointer; }
+.sds-icon-btn:hover { color:var(--sds-icon-neutral-hover); }
+.sds-count-badge { position:absolute; top:-4px; right:-6px; min-width:14px; height:14px;
+  background:var(--sds-bg-feedback-errorHigh); color:var(--sds-bg-neutralWhite-default);
+  border-radius:var(--sds-border-radius-24); padding:0 var(--sds-padding-4);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:var(--sds-caption-medium-font-size); font-weight:var(--sds-caption-medium-font-weight);
+  line-height:var(--sds-caption-medium-line-height); border:1.5px solid var(--sds-bg-neutralWhite-default); }
+.sds-avatar { width:32px; height:32px; border-radius:var(--sds-border-radius-full);
+  background:linear-gradient(135deg,#0183ff 0%,#0052c5 100%);
+  background-image:url('https://i.pravatar.cc/64?img=12'); background-size:cover; background-position:center; cursor:pointer; }
+
+/* Sub-nav */
+.sub-nav { height:var(--sds-sub-nav-height); background:var(--sds-bg-primary-active);
+  display:flex; align-items:stretch; padding:0 var(--sds-padding-24); flex:0 0 auto; }
+.sub-nav-link { display:flex; align-items:center; padding:0 var(--sds-padding-20);
+  color:rgba(255,255,255,0.62); font-size:var(--sds-body-m-medium-font-size);
+  font-weight:var(--sds-body-m-medium-font-weight); line-height:var(--sds-body-m-medium-line-height);
+  position:relative; cursor:pointer; }
+.sub-nav-link:hover { color:var(--sds-bg-neutralWhite-default); }
+.sub-nav-link.is-active { color:var(--sds-bg-neutralWhite-default); }
+.sub-nav-link.is-active::after { content:''; position:absolute; left:var(--sds-padding-20);
+  right:var(--sds-padding-20); bottom:0; height:3px; background:var(--sds-bg-neutralBlue-active); }
+
+/* Buttons */
+.sds-btn-primary { height:32px; padding:0 var(--sds-padding-16); border:none;
+  border-radius:var(--sds-border-radius-4); background:var(--sds-bg-primary-active);
+  color:var(--sds-bg-neutralWhite-default); font-family:inherit;
+  font-size:var(--sds-body-m-medium-font-size); font-weight:var(--sds-body-m-medium-font-weight);
+  cursor:pointer; display:inline-flex; align-items:center; gap:var(--sds-gap-6); }
+.sds-btn-primary:hover { background:var(--sds-bg-primary-hover); }
+.sds-btn-primary:disabled { background:var(--sds-bg-primary-disabled); color:var(--sds-text-neutral-disabled); cursor:not-allowed; }
+.sds-btn-secondary { height:32px; padding:0 var(--sds-padding-12);
+  border:1px solid var(--sds-border-primary-default); border-radius:var(--sds-border-radius-4);
+  background:var(--sds-bg-neutralWhite-default); color:var(--sds-text-neutral-label);
+  font-family:inherit; font-size:var(--sds-body-m-medium-font-size); font-weight:var(--sds-body-m-medium-font-weight);
+  cursor:pointer; display:inline-flex; align-items:center; gap:var(--sds-gap-6); }
+.sds-btn-secondary:hover { background:var(--sds-bg-neutralGrey-hover); border-color:var(--sds-border-neutralGrey-hover); }
+.sds-btn-icon { width:32px; height:32px; border:1px solid var(--sds-border-primary-default);
+  border-radius:var(--sds-border-radius-4); background:var(--sds-bg-neutralWhite-default);
+  color:var(--sds-icon-neutral-default); display:inline-flex; align-items:center; justify-content:center;
+  cursor:pointer; }
+.sds-btn-icon:hover { background:var(--sds-bg-neutralGrey-hover); color:var(--sds-icon-neutral-hover); }
+
+/* SDS split button (Figma 1079-31435): primary action + chevron menu.
+   1px gap between the charcoal segments reveals the light-grey surface as a divider. */
+.cl-split-btn { position:relative; display:inline-flex; align-items:center; gap:1px; }
+.cl-split-btn__main, .cl-split-btn__toggle { height:32px; border:none;
+  background:var(--sds-bg-primary-active); color:var(--sds-bg-neutralWhite-default);
+  font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.cl-split-btn__main { padding:0 var(--sds-padding-16); gap:var(--sds-gap-6);
+  border-radius:var(--sds-border-radius-4) 0 0 var(--sds-border-radius-4);
+  font-size:var(--sds-body-m-medium-font-size); font-weight:var(--sds-body-m-medium-font-weight); }
+.cl-split-btn__toggle { width:32px; padding:0;
+  border-radius:0 var(--sds-border-radius-4) var(--sds-border-radius-4) 0; }
+.cl-split-btn__main:hover, .cl-split-btn__toggle:hover { background:var(--sds-bg-primary-hover); }
+.cl-split-btn__main:focus-visible, .cl-split-btn__toggle:focus-visible {
+  outline:2px solid var(--sds-border-neutralBlue-active); outline-offset:2px; }
+.cl-split-btn__caret { transition:transform 0.18s ease; }
+.cl-split-btn__toggle[aria-expanded="true"] .cl-split-btn__caret { transform:rotate(180deg); }
+.cl-split-menu { position:absolute; top:calc(100% + 4px); right:0; z-index:400; min-width:184px; padding:4px;
+  background:var(--sds-bg-neutralWhite-default); border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8); box-shadow:0 8px 20px rgba(32,32,32,0.12); }
+.cl-split-menu[hidden] { display:none; }
+.cl-split-menu__item { width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; cursor:pointer;
+  border:none; background:none; text-align:left; border-radius:var(--sds-border-radius-4);
+  font-family:inherit; font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutral-label); }
+.cl-split-menu__item:hover { background:var(--sds-bg-neutralGrey-light2); }
+.cl-split-menu__item svg { flex:0 0 auto; color:var(--sds-icon-neutral-default); }
+/* Secondary variant: white surface + border, 1px border divides the segments. */
+.cl-split-btn--secondary { gap:0; border:1px solid var(--sds-border-primary-default);
+  border-radius:var(--sds-border-radius-4); background:var(--sds-bg-neutralWhite-default); }
+.cl-split-btn--secondary .cl-split-btn__main,
+.cl-split-btn--secondary .cl-split-btn__toggle { background:transparent; color:var(--sds-text-neutral-label); }
+.cl-split-btn--secondary .cl-split-btn__main { padding:0 var(--sds-padding-12); }
+.cl-split-btn--secondary .cl-split-btn__toggle {
+  border-left:1px solid var(--sds-border-primary-default); color:var(--sds-icon-neutral-default); }
+.cl-split-btn--secondary .cl-split-btn__main:hover,
+.cl-split-btn--secondary .cl-split-btn__toggle:hover { background:var(--sds-bg-neutralGrey-hover); }
+/* Import is the only item in the split menu, so on the CREATE flow (where import isn't
+   offered — see _hideImportOption) the whole split collapses back to a plain button: the
+   caret goes, and the main button reclaims the radius the toggle used to own. */
+.cl-split-btn.is-no-split { gap:0; }
+.cl-split-btn.is-no-split .cl-split-btn__toggle,
+.cl-split-btn.is-no-split .cl-split-menu { display:none; }
+.cl-split-btn.is-no-split .cl-split-btn__main { border-radius:var(--sds-border-radius-4); }
+
+/* SDS Input */
+.sds-input { height:32px; padding:0 var(--sds-padding-8);
+  border:1px solid var(--sds-border-primary-default); border-radius:var(--sds-border-radius-4);
+  background:var(--sds-bg-neutralWhite-default); color:var(--sds-text-neutral-body);
+  font-family:inherit; font-size:var(--sds-body-m-book-font-size); width:100%; outline:none; }
+.sds-input:focus { border-color:var(--sds-border-neutralBlue-active);
+  box-shadow:0 0 0 1px var(--sds-border-neutralBlue-active); }
+.sds-input::placeholder { color:var(--sds-text-neutral-ghost); }
+
+/* Tooltip */
+[data-tooltip] { position:relative; }
+[data-tooltip]:hover::before,
+[data-tooltip]:focus::before,
+[data-tooltip]:focus-visible::before {
+  content:attr(data-tooltip);
+  position:absolute;
+  left:calc(100% + 14px); top:50%;
+  transform:translateY(-50%);
+  background:var(--sds-bg-neutralWhite-default);
+  color:var(--sds-text-neutral-body);
+  font-size:var(--sds-body-s-book-font-size); font-weight:var(--sds-body-s-book-font-weight);
+  line-height:1.55;
+  padding:var(--sds-padding-12) var(--sds-padding-16);
+  border-radius:12px;
+  max-width:320px; min-width:200px;
+  white-space:normal; text-align:left;
+  z-index:400; pointer-events:none; font-style:normal;
+  box-shadow:0 8px 24px rgba(32,32,32,0.14), 0 2px 6px rgba(32,32,32,0.06);
+  animation:sds-tooltip-fade 0.15s ease;
+}
+[data-tooltip]:hover::after,
+[data-tooltip]:focus::after,
+[data-tooltip]:focus-visible::after {
+  content:''; position:absolute;
+  left:100%; top:50%;
+  transform:translateY(-50%);
+  width:0; height:0;
+  border:7px solid transparent;
+  border-right-color:var(--sds-bg-neutralWhite-default);
+  filter:drop-shadow(-1px 1px 1px rgba(32,32,32,0.10));
+  pointer-events:none;
+  animation:sds-tooltip-fade 0.15s ease;
+  z-index:401;
+}
+@keyframes sds-tooltip-fade {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+
+/* Info icon (SDS info glyph — inline SVG, matches sibling pages) */
+.info-icon {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:14px; height:14px; color:var(--sds-icon-neutral-default);
+  cursor:help; position:relative; vertical-align:middle; }
+.info-icon:hover { color:var(--sds-text-neutralBlue-active); }
+.info-icon svg { width:14px; height:14px; display:block; }
+/* Suppress CSS pseudo-element tooltip on info icons — portal JS handles it instead */
+.info-icon::before, .info-icon::after { display:none !important; }
+
+/* ic-btn (close icon button) */
+.ic-btn { width:28px; height:28px; border-radius:var(--sds-border-radius-4);
+  color:var(--sds-icon-neutral-default); background:transparent; border:none;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.ic-btn:hover { background:var(--sds-bg-neutralGrey-hover); color:var(--sds-icon-neutral-hover); }
+
+/* ── SDS Toast ────────────────────────────────────────────────────── */
+.sds-toast-stack {
+  position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+  z-index: 9900; display: flex; flex-direction: column; align-items: center;
+  gap: var(--sds-gap-8); pointer-events: none; }
+/* SDS Toast — node-id=6673-141814 */
+.sds-toast {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--sds-border-radius-4, 4px);
+  background: #3D3D3D;
+  color: #fff;
+  font-size: var(--sds-body-m-book-font-size, 14px);
+  font-family: var(--sds-font-family-darwin-sans, 'Darwin Sans', sans-serif);
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(32,32,32,0.22), 0 2px 6px rgba(32,32,32,0.12);
+  pointer-events: auto; min-width: 240px; max-width: 500px;
+  animation: sdsToastSlideIn 0.28s cubic-bezier(0.22,1,0.36,1) forwards; }
+.sds-toast.is-exiting { animation: sdsToastSlideOut 0.22s ease forwards; }
+.sds-toast--success { background: var(--sds-bg-feedback-successHigh, #00a251); }
+.sds-toast--error   { background: var(--sds-bg-feedback-errorHigh, #ff2323); }
+.sds-toast__icon {
+  flex-shrink:0; width:20px; height:20px; border-radius:50%;
+  background:#fff;
+  display:inline-flex; align-items:center; justify-content:center;
+  color: #3D3D3D; }
+.sds-toast--success .sds-toast__icon { color: var(--sds-bg-feedback-successHigh, #00a251); }
+.sds-toast--error   .sds-toast__icon { color: var(--sds-bg-feedback-errorHigh, #ff2323); }
+.sds-toast__icon svg { display:block; }
+.sds-toast__msg  { flex:1; font-weight: 500; }
+.sds-toast__close { background:none; border:none; color:inherit; opacity:0.85; cursor:pointer;
+  padding:2px; display:flex; align-items:center; flex-shrink:0; border-radius: 2px; }
+.sds-toast__close:hover { opacity:1; }
+@keyframes sdsToastSlideIn {
+  from { opacity:0; transform:translateY(-14px); }
+  to   { opacity:1; transform:translateY(0); } }
+@keyframes sdsToastSlideOut {
+  from { opacity:1; transform:translateY(0); }
+  to   { opacity:0; transform:translateY(-10px); } }
+
+/* ── Page layout ─────────────────────────────────────────────────── */
+.cl-page-wrap { display:flex; flex-direction:column; flex:1; overflow:hidden; }
+
+/* Page header — charcoal bar (module icon + breadcrumb + primary CTA); mirrors the
+   landing / lobby pages' .page-header-bar so the whole flow shares one header chrome. */
+.cl-page-header {
+  display:flex; align-items:center; justify-content:space-between;
+  height:48px; padding:0 var(--sds-padding-16); gap:var(--sds-gap-16);
+  background:var(--sds-bg-primary-active,#202020); color:#fff; flex:0 0 auto;
+}
+.phb-left { display:flex; align-items:center; gap:var(--sds-gap-8); min-width:0; }
+.phb-module-icon { width:32px; height:32px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; color:#fff; }
+.phb-module-img { width:22px; height:22px; object-fit:contain; display:block; }
+.phb-divider { width:1px; height:24px; flex:0 0 auto; background:rgba(255,255,255,0.22); margin:0 var(--sds-gap-4); }
+.phb-breadcrumb { display:flex; align-items:center; gap:var(--sds-gap-8); min-width:0; }
+.phb-crumb { color:rgba(255,255,255,0.65); text-decoration:none; cursor:pointer; white-space:nowrap;
+  font-size:var(--sds-body-m-book-font-size); }
+.phb-crumb:hover { color:#fff; }
+.phb-sep { color:rgba(255,255,255,0.4); flex:0 0 auto; }
+.phb-crumb--current { color:#fff; font-weight:var(--sds-title-xxs-bold-font-weight,700);
+  font-size:var(--sds-title-xxs-bold-font-size,16px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cl-header-actions { display:flex; align-items:center; gap:var(--sds-gap-8); flex:0 0 auto; }
+.phb-btn { display:inline-flex; align-items:center; gap:var(--sds-gap-6); height:32px; padding:0 var(--sds-padding-12);
+  border-radius:var(--sds-border-radius-4); background:var(--sds-bg-neutralWhite-default,#fff);
+  color:var(--sds-text-neutral-title,#202020); border:1px solid var(--sds-bg-neutralWhite-default,#fff);
+  font-family:inherit; font-size:var(--sds-body-m-medium-font-size,14px); font-weight:var(--sds-body-m-medium-font-weight,500);
+  cursor:pointer; white-space:nowrap; }
+.phb-btn:hover:not(:disabled) { background:var(--sds-bg-neutralGrey-light2,#f6f6f6); border-color:var(--sds-bg-neutralGrey-light2,#f6f6f6); }
+.phb-btn:disabled { opacity:0.45; cursor:not-allowed; }
+
+.cl-layout { display:flex; flex:1; overflow:hidden; }
+
+.cl-sidebar { width:313px; flex:0 0 313px; padding:24px; border-right:1px solid var(--sds-border-neutralGrey-light2);
+  background:var(--sds-bg-neutralWhite-default); overflow-y:auto; display:flex; flex-direction:column; gap:20px; }
+.cl-sidebar-title { font-size:var(--sds-title-xxs-bold-font-size); font-weight:var(--sds-title-xxs-bold-font-weight);
+  color:var(--sds-text-neutral-title); margin-bottom:4px; }
+.cl-field { display:flex; flex-direction:column; gap:6px; }
+.cl-label { font-size:var(--sds-body-s-medium-font-size); font-weight:var(--sds-body-s-medium-font-weight);
+  color:var(--sds-text-neutral-label); display:flex; align-items:center; gap:4px; }
+.cl-label .req { color:var(--sds-text-feedback-error); }
+.cl-label .info-icon { margin-left:2px; }
+.cl-field-hint { font-size:11px; line-height:1.45; color:var(--sds-text-neutral-ghost); margin-top:-2px; }
+.cl-input { height:36px; width:100%; border:1px solid var(--sds-border-primary-default);
+  border-radius:var(--sds-border-radius-4); padding:0 10px; font-family:inherit;
+  font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutral-label); outline:none; }
+.cl-input:focus { border-color:var(--sds-border-neutralBlue-active); }
+.cl-input.is-error { border-color:var(--sds-border-feedback-errorMid); }
+.cl-input-error { font-size:11px; color:var(--sds-text-feedback-error); display:none; }
+.cl-input-error.is-visible { display:block; }
+
+/* Pill input */
+.pill-input-wrap { min-height:36px; border:1px solid var(--sds-border-primary-default);
+  border-radius:var(--sds-border-radius-4); padding:4px 8px; display:flex; flex-wrap:wrap;
+  gap:4px; align-items:flex-start; cursor:pointer; position:relative; }
+.pill-input-wrap:focus-within { border-color:var(--sds-border-neutralBlue-active); }
+.pill-chip { display:inline-flex; align-items:center; gap:4px; background:var(--sds-bg-neutralGrey-light3);
+  border-radius:var(--sds-border-radius-full); padding:2px 8px 2px 4px;
+  font-size:11px; color:var(--sds-text-neutral-label); flex:0 0 auto; }
+.pill-chip .pav { width:16px; height:16px; border-radius:50%; background-size:cover; background-position:center; }
+.pill-chip-remove { background:none; border:none; cursor:pointer; color:var(--sds-text-neutral-ghost);
+  font-size:13px; line-height:1; padding:0; margin-left:1px; }
+.pill-overflow { font-size:11px; color:var(--sds-text-neutralBlue-active); padding:4px 0; align-self:center; }
+.pill-dropdown { position:absolute; top:calc(100% + 2px); left:0; right:0; max-height:200px; overflow-y:auto;
+  background:var(--sds-bg-neutralWhite-default); border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8); box-shadow:0 8px 20px rgba(32,32,32,0.12); z-index:400; }
+.pill-dropdown-item { display:flex; align-items:center; gap:8px; padding:8px 12px; cursor:pointer;
+  font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-label); }
+.pill-dropdown-item:hover { background:var(--sds-bg-neutralGrey-light2); }
+.pill-dropdown-item.is-selected { color:var(--sds-text-neutralBlue-active); }
+.pill-dropdown-item .pdav { width:24px; height:24px; border-radius:50%; background-size:cover; background-position:center; flex:0 0 24px; }
+.pdi-info { display:flex; flex-direction:column; gap:1px; min-width:0; flex:1; }
+.pdi-name { font-size:var(--sds-body-s-book-font-size); color:inherit; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pdi-sub { font-size:11px; color:var(--sds-text-neutral-ghost); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.cl-add-field-btn { display:inline-flex; align-items:center; gap:6px; background:none; border:none;
+  color:var(--sds-text-neutralBlue-active); font-family:inherit; font-size:var(--sds-body-s-book-font-size);
+  cursor:pointer; padding:0; }
+.cl-add-field-btn:hover { text-decoration:underline; }
+/* Add-field context menu */
+.cl-add-field-wrap { position:relative; display:inline-block; }
+.cl-add-field-menu {
+  position:absolute; bottom:calc(100% + 6px); left:0;
+  background:var(--sds-bg-neutralWhite-default);
+  border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8);
+  box-shadow:0 8px 20px rgba(32,32,32,0.12);
+  z-index:400; min-width:160px; padding:4px 0; }
+.cl-add-field-menu-item {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 12px; cursor:pointer;
+  font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-label);
+  white-space:nowrap; }
+.cl-add-field-menu-item:hover:not(.is-disabled) { background:var(--sds-bg-neutralGrey-light2); }
+.cl-add-field-menu-item.is-disabled { color:var(--sds-text-neutral-disabled); cursor:default; }
+/* Dynamically-added extra fields */
+.cl-extra-field-label-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+.cl-extra-field-remove {
+  display:inline-flex; align-items:center; justify-content:center;
+  background:none; border:none; cursor:pointer; padding:2px;
+  color:var(--sds-icon-neutral-ghost); border-radius:var(--sds-border-radius-4); }
+.cl-extra-field-remove:hover { color:var(--sds-icon-neutral-default); background:var(--sds-bg-neutralGrey-light3); }
+
+/* ── Saved-view source block (only when arriving via "Use filters") ──
+   SDS info-alert surface for the auto-maintained notice, then the view's filters as
+   read-only chips. Read-only on purpose: editing them here would silently fork the view. */
+.cl-view-src { display:flex; flex-direction:column; gap:8px; margin:0 0 16px; }
+.cl-view-src[hidden] { display:none; }
+.cl-view-src__banner { display:flex; gap:8px; padding:10px 12px;
+  background:var(--sds-bg-neutralBlue-light1); border:1px solid var(--sds-border-feedback-infoMid);
+  border-radius:var(--sds-border-radius-4); }
+.cl-view-src__ico { flex:0 0 16px; width:16px; height:16px; margin-top:1px; color:var(--sds-text-neutralBlue-active); }
+.cl-view-src__title { font-size:var(--sds-body-s-medium-font-size); font-weight:var(--sds-body-s-medium-font-weight);
+  color:var(--sds-text-neutral-title); }
+.cl-view-src__body { font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-body); line-height:1.45; }
+.cl-view-src__label { font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-label); }
+.cl-view-src__chips { display:flex; flex-wrap:wrap; gap:6px; }
+.cl-view-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 8px;
+  background:var(--sds-bg-neutralGrey-light2); border-radius:var(--sds-border-radius-24);
+  font-size:var(--sds-caption-medium-font-size,10px); color:var(--sds-text-neutral-body); }
+.cl-view-chip strong { font-weight:var(--sds-body-s-medium-font-weight); color:var(--sds-text-neutral-title); }
+
+/* ── Sidebar settings accordions (Ideal Distribution · Mandatory comments) — SDS accordion style ── */
+.cl-accordion { }
+/* Stacked accordions need breathing room; the first keeps the field spacing above it. */
+.cl-accordion + .cl-accordion { margin-top:12px; }
+.cl-accordion-trigger { width:100%; display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px; background:var(--sds-bg-neutralGrey-light3,#f2f2f2);
+  border:none; cursor:pointer; font-family:inherit;
+  font-size:var(--sds-body-l-medium-font-size,16px); font-weight:var(--sds-body-l-medium-font-weight,500);
+  color:var(--sds-text-neutral-title); text-align:left; border-radius:var(--sds-border-radius-4); }
+.cl-accordion-trigger:not(.is-collapsed) { border-radius:var(--sds-border-radius-4) var(--sds-border-radius-4) 0 0; }
+.cl-accordion-chevron { flex:0 0 auto; color:var(--sds-icon-neutral-default); transition:transform 0.2s ease; }
+.cl-accordion-trigger:not(.is-collapsed) .cl-accordion-chevron { transform:rotate(180deg); }
+.cl-accordion-body { padding:16px; background:var(--sds-bg-neutralWhite-default,#fff);
+  border:1px solid var(--sds-border-neutralGrey-light2); border-top:none;
+  border-radius:0 0 var(--sds-border-radius-4) var(--sds-border-radius-4); }
+.cl-accordion-body.is-hidden { display:none; }
+.cl-idl-check { display:flex; align-items:center; gap:8px; cursor:pointer; margin:0 0 16px; user-select:none; }
+.cl-idl-check-label { font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-label); }
+/* Same checkbox row inside a per-parameter card — it's the card's last element, so no
+   bottom margin, and the label wraps rather than overflowing the narrow sidebar. */
+.cl-mc-check { margin:0; align-items:flex-start; }
+.cl-mc-check .csp-checkbox { margin-top:1px; }
+.cl-mc-check .cl-idl-check-label { line-height:var(--sds-body-s-book-line-height,16px); }
+/* per-field normalization cards (replaces editable ideal% table) */
+.cl-norm-list { display:flex; flex-direction:column; gap:12px; }
+.cl-norm-card { border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8); padding:12px 14px; background:var(--sds-bg-neutralWhite-default,#fff); }
+.cl-norm-card-title { font-size:var(--sds-body-m-medium-font-size,14px);
+  font-weight:var(--sds-body-m-medium-font-weight,500); color:var(--sds-text-neutral-title); margin:0 0 10px; }
+.cl-norm-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 6px; }
+.cl-norm-label { font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-label); }
+.cl-norm-eye { width:24px; height:24px; flex:0 0 auto; padding:0; border:none; background:transparent;
+  border-radius:var(--sds-border-radius-4); color:var(--sds-icon-neutral-default); cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; }
+.cl-norm-eye:hover { background:var(--sds-bg-neutralGrey-light2); color:var(--sds-text-neutralBlue-active); }
+.cl-norm-eye svg { width:16px; height:16px; display:block; }
+.cl-norm-select-wrap { position:relative; }
+.cl-norm-trigger { width:100%; height:36px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  border:1px solid var(--sds-border-primary-default); border-radius:var(--sds-border-radius-4);
+  padding:0 10px 0 12px; margin:0; font-family:inherit; font-size:var(--sds-body-m-book-font-size,14px);
+  color:var(--sds-text-neutral-title); background:var(--sds-bg-neutralWhite-default,#fff);
+  cursor:pointer; outline:none; text-align:left; }
+.cl-norm-trigger:hover:not(:disabled), .cl-norm-trigger.is-open { border-color:var(--sds-border-neutralBlue-active); }
+.cl-norm-trigger:disabled { background:var(--sds-bg-neutralGrey-light2); color:var(--sds-text-neutral-ghost); cursor:not-allowed; }
+.cl-norm-trigger-val { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cl-norm-trigger-caret { flex:0 0 auto; color:var(--sds-icon-neutral-default); display:flex; transition:transform 0.18s ease; }
+.cl-norm-trigger.is-open .cl-norm-trigger-caret { transform:rotate(180deg); }
+.cl-norm-trigger:disabled .cl-norm-trigger-caret { color:var(--sds-text-neutral-ghost); }
+.cl-norm-menu { position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:400; padding:4px;
+  background:var(--sds-bg-neutralWhite-default); border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8); box-shadow:0 8px 20px rgba(32,32,32,0.12); }
+.cl-norm-menu.open-up { top:auto; bottom:calc(100% + 4px); }
+.cl-norm-menu[hidden] { display:none; }
+.cl-norm-menu-item { display:flex; align-items:center; gap:8px; padding:8px 10px; cursor:pointer;
+  border-radius:var(--sds-border-radius-4);
+  font-size:var(--sds-body-m-book-font-size,14px); color:var(--sds-text-neutral-label); }
+.cl-norm-menu-item:hover { background:var(--sds-bg-neutralGrey-light2); }
+.cl-norm-menu-item.is-selected { color:var(--sds-text-neutralBlue-active); }
+.cl-norm-menu-item-label { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* "(default)" suffix on the option inherited from the calibration process — muted so it
+   reads as metadata, not part of the option name (and stays grey on the blue selected row). */
+.cl-norm-default-tag { color:var(--sds-text-neutral-ghost);
+  font-size:var(--sds-body-s-book-font-size); font-weight:var(--sds-body-s-book-font-weight); }
+.cl-norm-menu-check { flex:0 0 auto; display:flex; }
+.cl-norm-menu-item:not(.is-selected) .cl-norm-menu-check { display:none; }
+/* read-only distribution popover (fixed portal — escapes sidebar clipping) */
+.cl-norm-pop { position:fixed; z-index:9999; min-width:452px; max-width:452px;
+  background:var(--sds-bg-neutralWhite-default,#fff); border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8); box-shadow:0 8px 24px rgba(32,32,32,0.14), 0 2px 6px rgba(32,32,32,0.06);
+  opacity:0; visibility:hidden; transition:opacity 0.14s ease; pointer-events:none; }
+.cl-norm-pop.is-open { opacity:1; visibility:visible; }
+.cl-norm-pop-title { font-size:var(--sds-body-s-bold-font-size,12px);
+  font-weight:var(--sds-body-s-bold-font-weight,600); color:var(--sds-text-neutral-title);
+  padding:10px 12px; border-bottom:1px solid var(--sds-border-neutralGrey-light2); }
+.cl-norm-pop-tablewrap { overflow:hidden; border-radius:0 0 var(--sds-border-radius-8) var(--sds-border-radius-8); }
+.cl-norm-pop-table { width:100%; border-collapse:collapse; }
+.cl-norm-pop-table thead th { text-align:right; font-size:10px; font-weight:600; color:var(--sds-text-neutral-label);
+  padding:7px 8px; text-transform:uppercase; letter-spacing:0.02em; white-space:nowrap;
+  background:var(--sds-bg-neutralBlue-light1,#f5faff); border-bottom:1px solid var(--sds-border-neutralGrey-light2); }
+.cl-norm-pop-table thead th:first-child { text-align:left; }
+.cl-norm-pop-table td { padding:7px 8px; font-size:11px; color:var(--sds-text-neutral-label);
+  text-align:right; white-space:nowrap; border-bottom:1px solid var(--sds-border-neutralGrey-light2); }
+.cl-norm-pop-table td:first-child { text-align:left; color:var(--sds-text-neutral-title); }
+.cl-norm-pop-table tbody tr:last-child td { border-bottom:none; }
+
+/* cl-main: grey + centered for empty; white + top for filled */
+.cl-main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px; background:var(--sds-bg-neutralGrey-light2); overflow-y:auto; }
+.cl-main.has-employees {
+  align-items:flex-start; justify-content:flex-start;
+  background:var(--sds-bg-neutralWhite-default); }
+.cl-empty-state { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+.cl-empty-art { width:160px; height:160px; object-fit:contain; margin-bottom:4px; }
+.cl-empty-title { font-size:var(--sds-body-m-medium-font-size); font-weight:var(--sds-body-m-medium-font-weight);
+  color:var(--sds-text-neutral-ghost); }
+
+/* Filled employee table panel */
+.cl-emp-table-wrap { display:flex; flex-direction:column; width:100%; gap:12px; }
+.cl-emp-toolbar { display:flex; align-items:center; gap:8px; }
+.cl-emp-search-wrap { display:flex; align-items:center; flex:0 0 auto; }
+.cl-emp-search-field { position:relative; display:flex; align-items:center; width:260px; }
+.cl-emp-search-icon { position:absolute; left:10px; color:var(--sds-icon-neutral-default); pointer-events:none; }
+.cl-emp-search {
+  width:100%; height:36px; border:1px solid var(--sds-border-primary-default);
+  border-radius:var(--sds-border-radius-4); padding:0 10px 0 34px;
+  font-family:inherit; font-size:var(--sds-body-m-book-font-size); outline:none; }
+.cl-emp-search:focus { border-color:var(--sds-border-neutralBlue-active); }
+.cl-emp-search::placeholder { color:var(--sds-text-neutral-ghost); }
+.cl-emp-toolbar-right { display:flex; align-items:center; gap:8px; margin-left:auto; }
+.cl-emp-table-inner {
+  border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8); overflow:hidden; }
+.cl-emp-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.cl-emp-table colgroup col:nth-child(1) { width:44px; }
+.cl-emp-table colgroup col:nth-child(2) { width:34%; }
+.cl-emp-table colgroup col:nth-child(3) { width:20%; }
+.cl-emp-table colgroup col:nth-child(4) { width:20%; }
+.cl-emp-table colgroup col:nth-child(5) { width:18%; }
+.cl-emp-table colgroup col:nth-child(6) { width:52px; }
+/* Row action button */
+.cl-emp-action-btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:28px; height:28px; border:none; background:none;
+  border-radius:var(--sds-border-radius-4); color:var(--sds-icon-neutral-ghost);
+  cursor:pointer; padding:0; }
+.cl-emp-action-btn:hover { background:var(--sds-bg-feedback-errorLow); color:var(--sds-icon-feedback-error); }
+.cl-emp-tr.is-checked .cl-emp-td { background:var(--sds-bg-neutralBlue-light1); }
+/* Bulk remove bar */
+.cl-emp-bulk-bar {
+  display:none; align-items:center; justify-content:space-between;
+  padding:10px 16px; background:var(--sds-bg-primary-active);
+  border-radius:var(--sds-border-radius-8); }
+.cl-emp-bulk-bar.is-visible { display:flex; }
+.cl-emp-bulk-count { font-size:var(--sds-body-m-medium-font-size); font-weight:500; color:#fff; }
+.cl-emp-bulk-remove-btn {
+  height:32px; padding:0 16px; display:inline-flex; align-items:center; gap:6px;
+  border:1px solid rgba(255,255,255,0.7); border-radius:var(--sds-border-radius-4);
+  background:transparent; color:#fff; font-family:inherit;
+  font-size:var(--sds-body-m-medium-font-size); font-weight:500; cursor:pointer; }
+.cl-emp-bulk-remove-btn:hover { background:rgba(255,255,255,0.12); }
+.cl-emp-th {
+  background:var(--sds-bg-neutralBlue-light1);
+  padding:10px 12px; text-align:left;
+  font-size:var(--sds-body-s-medium-font-size); font-weight:var(--sds-body-s-medium-font-weight);
+  color:var(--sds-text-neutral-ghost);
+  border-bottom:1px solid var(--sds-border-neutralGrey-light2); white-space:nowrap; }
+.cl-emp-td {
+  padding:10px 12px; border-bottom:1px solid var(--sds-border-neutralGrey-light2);
+  font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutral-label);
+  vertical-align:middle; max-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.cl-emp-td:nth-child(2) { overflow:visible; white-space:normal; max-width:none; }
+.cl-emp-tr:last-child .cl-emp-td { border-bottom:none; }
+.cl-emp-tr:hover .cl-emp-td { background:var(--sds-bg-neutralGrey-light1); }
+.cl-emp-name-cell { display:flex; align-items:center; gap:10px; min-width:0; }
+.cl-emp-av { width:32px; height:32px; border-radius:50%; background-size:cover; background-position:center; flex:0 0 32px; }
+.cl-emp-name-info { min-width:0; flex:1; }
+.cl-emp-name-text {
+  font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutralBlue-active);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cl-emp-online { font-size:11px; color:var(--sds-text-neutral-ghost); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cl-emp-table-footer {
+  display:flex; align-items:center; justify-content:space-between; padding:10px 0; gap:12px; }
+
+/* ── Column Settings Panel ──────────────────────────────────────── */
+.col-settings-backdrop {
+  position:fixed; inset:0; background:rgba(32,32,32,0.36);
+  z-index:900; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+.col-settings-backdrop.is-open { opacity:1; pointer-events:auto; }
+.col-settings-panel {
+  position:fixed; top:0; right:0; bottom:0; width:400px; max-width:96vw;
+  background:#fff; z-index:901;
+  display:flex; flex-direction:column;
+  transform:translateX(100%);
+  transition:transform 0.28s cubic-bezier(0.22,1,0.36,1);
+  box-shadow:-8px 0 32px rgba(32,32,32,0.16); }
+.col-settings-panel.is-open { transform:translateX(0); }
+.csp-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 16px 16px 24px; flex:0 0 auto;
+  border-bottom:1px solid var(--sds-border-neutralGrey-light2); background:#fff; }
+.csp-title { font-size:20px; font-weight:600; color:var(--sds-text-neutral-title); }
+.csp-body { flex:1; overflow-y:auto; padding:8px 24px 24px; }
+.csp-accordions { display:flex; flex-direction:column; gap:16px; }
+.csp-accordion { border-bottom:1px solid var(--sds-border-neutralGrey-light2); }
+.csp-accordion-trigger {
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px; background:var(--sds-bg-neutralGrey-light3,#f2f2f2);
+  border:none; cursor:pointer; border-radius:4px 4px 0 0;
+  font-size:var(--sds-body-l-medium-font-size,16px); font-weight:500;
+  color:var(--sds-text-neutral-title); text-align:left; }
+.csp-accordion-chevron { flex-shrink:0; color:var(--sds-icon-neutral-default); transition:transform 0.2s ease; }
+.csp-accordion-trigger.is-collapsed .csp-accordion-chevron { transform:rotate(-180deg); }
+.csp-accordion-body { background:#fff; padding:12px 16px; border-radius:0 0 4px 4px; }
+.csp-accordion-body.csp-col-body { padding:12px 0; }
+.csp-accordion-body.is-hidden { display:none; }
+.csp-radio-group { display:flex; flex-direction:column; gap:8px; }
+.csp-radio-row { display:flex; align-items:center; gap:4px; cursor:pointer; }
+.csp-radio-input {
+  width:16px; height:16px; border-radius:50%; flex-shrink:0;
+  border:1.5px solid var(--sds-border-neutralGrey-default,#a6a6a6);
+  background:#fff; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:border-color 0.15s, background 0.15s; }
+.csp-radio-input.is-selected { background:var(--sds-bg-neutralBlue-activeHover,#006ae2); border-color:var(--sds-bg-neutralBlue-activeHover,#006ae2); }
+.csp-radio-dot { width:6px; height:6px; border-radius:50%; background:#fff; opacity:0; }
+.csp-radio-input.is-selected .csp-radio-dot { opacity:1; }
+.csp-radio-label { font-size:14px; color:var(--sds-text-neutral-label); font-family:var(--sds-body-m-book-font-family); }
+.csp-radio-row:has(.csp-radio-input.is-selected) .csp-radio-label { color:var(--sds-text-neutral-title); }
+.csp-col-list { display:flex; flex-direction:column; gap:4px; padding:0 16px; }
+.csp-col-row {
+  display:flex; align-items:center; gap:4px;
+  padding:4px 8px; border-radius:4px; background:#fff; border:1px solid transparent;
+  transition:background 0.12s; cursor:pointer; }
+.csp-col-row:hover { background:var(--sds-bg-neutralGrey-light2,#f6f6f6); }
+.csp-col-row.is-checked { background:var(--sds-bg-neutralGrey-light2,#f6f6f6); border-color:var(--sds-border-neutralGrey-light2,#e9e9e9); }
+.csp-checkbox {
+  width:16px; height:16px; border-radius:4px; flex-shrink:0;
+  border:1.5px solid var(--sds-border-neutralGrey-default,#a6a6a6);
+  background:#fff; display:flex; align-items:center; justify-content:center;
+  transition:background 0.12s, border-color 0.12s; }
+.csp-checkbox.is-checked { background:var(--sds-bg-neutralBlue-active,#0183ff); border-color:var(--sds-bg-neutralBlue-active,#0183ff); }
+.csp-checkbox svg { display:none; }
+.csp-checkbox.is-checked svg { display:block; }
+.csp-col-label { flex:1; font-size:14px; color:var(--sds-text-neutral-title); font-family:var(--sds-body-m-book-font-family); user-select:none; }
+.csp-drag-handle {
+  width:12px; height:14px; display:grid; grid-template-columns:1fr 1fr; gap:2px;
+  align-content:center; opacity:0; transition:opacity 0.15s; cursor:grab; }
+.csp-col-row:hover .csp-drag-handle { opacity:0.45; }
+.csp-drag-handle span { width:2px; height:2px; border-radius:50%; background:var(--sds-icon-neutral-default); }
+.csp-reset-btn { margin-top:8px; padding:0 16px; }
+.csp-footer {
+  flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+  padding:16px 24px; border-top:1px solid var(--sds-border-neutralGrey-light2); background:#fff; }
+.csp-footer-right { display:flex; gap:12px; align-items:center; }
+.sds-btn-ghost {
+  height:32px; padding:0 var(--sds-padding-12); border:none;
+  background:transparent; color:var(--sds-text-neutral-label);
+  font-family:inherit; font-size:var(--sds-body-m-medium-font-size);
+  font-weight:var(--sds-body-m-medium-font-weight); cursor:pointer;
+  border-radius:var(--sds-border-radius-4); }
+.sds-btn-ghost:hover { background:var(--sds-bg-neutralGrey-light2); }
+
+/* ── Select Filters Panel (in-panel drill-in) ─────────────────── */
+.sf-panel {
+  position:absolute; inset:0; z-index:5;
+  background:var(--sds-bg-neutralWhite-default,#fff);
+  display:flex; flex-direction:column;
+  transform:translateX(100%);
+  transition:transform 0.28s cubic-bezier(0.22,1,0.36,1); }
+.sf-panel.is-open { transform:translateX(0); }
+.sf-head {
+  display:flex; align-items:center; gap:8px;
+  padding:18px 24px; flex:0 0 auto;
+  border-bottom:1px solid var(--sds-border-neutralGrey-light2); }
+.sf-back {
+  width:28px; height:28px; flex:0 0 auto; padding:0;
+  border:none; background:transparent; border-radius:var(--sds-border-radius-4);
+  color:var(--sds-icon-neutral-default); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; }
+.sf-back:hover { background:var(--sds-bg-neutralGrey-light2); color:var(--sds-icon-neutral-hover); }
+.sf-title {
+  font-size:var(--sds-title-xxs-bold-font-size); font-weight:var(--sds-title-xxs-bold-font-weight);
+  color:var(--sds-text-neutral-title); }
+.sf-search-wrap {
+  padding:16px 16px 12px; flex:0 0 auto; }
+.sf-search-inner {
+  display:flex; align-items:center; gap:8px;
+  border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-4); padding:0 12px; height:40px; }
+.sf-search-icon { color:var(--sds-icon-neutral-default); flex:0 0 auto; }
+.sf-search-input {
+  flex:1; border:none; outline:none; font-family:inherit;
+  font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutral-label);
+  background:transparent; }
+.sf-search-input::placeholder { color:var(--sds-text-neutral-disabled); }
+.sf-list { flex:1; overflow-y:auto; }
+.sf-accordion-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 24px; cursor:pointer;
+  border-bottom:1px solid var(--sds-border-neutralGrey-light2);
+  user-select:none; }
+.sf-accordion-item:hover { background:var(--sds-bg-neutralGrey-light1); }
+.sf-accordion-label {
+  font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutral-label); }
+.sf-accordion-chevron {
+  flex:0 0 auto; color:var(--sds-icon-neutral-default);
+  transition:transform 0.2s ease; }
+.sf-accordion-item.is-open .sf-accordion-chevron { transform:rotate(180deg); }
+.sf-accordion-body {
+  display:none; padding:12px 24px 16px; background:var(--sds-bg-neutralGrey-light1);
+  border-bottom:1px solid var(--sds-border-neutralGrey-light2);
+  font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-ghost); }
+.sf-accordion-item.is-open + .sf-accordion-body { display:block; }
+.sf-footer {
+  flex:0 0 auto; display:flex; align-items:center; justify-content:flex-end; gap:12px;
+  padding:16px 24px; border-top:1px solid var(--sds-border-neutralGrey-light2); }
+
+/* ── Generic warning modal (SDS centered dialog) ──────────────── */
+.lm-backdrop { position:fixed; inset:0; background:var(--sds-bg-overlay-blanket,rgba(32,32,32,0.48)); z-index:1200; opacity:0; pointer-events:none; transition:opacity .18s ease; }
+.lm-backdrop.is-open { opacity:1; pointer-events:auto; }
+.lm-modal { position:fixed; top:50%; left:50%; transform:translate(-50%,-48%); width:440px; max-width:92vw; z-index:1201;
+  background:var(--sds-bg-neutralWhite-default,#fff); border-radius:var(--sds-border-radius-8,8px); box-shadow:0 16px 48px rgba(32,32,32,0.22);
+  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; display:flex; flex-direction:column; }
+.lm-modal.is-open { opacity:1; pointer-events:auto; transform:translate(-50%,-50%); }
+.lm-head { display:flex; align-items:center; gap:10px; padding:16px 16px 12px 20px; }
+.lm-icon { display:inline-flex; flex:0 0 auto; }
+.lm-icon--warning { color:var(--sds-bg-feedback-warningHigh,#e8a200); }
+.lm-title { flex:1; min-width:0; font-size:var(--sds-title-xxs-bold-font-size,16px); font-weight:700; color:var(--sds-text-neutral-title,#202020); }
+.lm-close { flex:0 0 auto; width:28px; height:28px; border:0; background:transparent; border-radius:var(--sds-border-radius-4,4px); color:var(--sds-icon-neutral-default,#4d4d4d); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.lm-close:hover { background:var(--sds-bg-neutralGrey-light2,#f0f0f0); }
+.lm-body { padding:0 20px 4px; font-size:var(--sds-body-m-book-font-size,14px); line-height:1.55; color:var(--sds-text-neutral-body,#4d4d4d); }
+.lm-body strong { color:var(--sds-text-neutral-title,#202020); font-weight:600; }
+.lm-footer { display:flex; justify-content:flex-end; gap:8px; padding:16px 20px 18px; }
+.lm-btn { height:36px; padding:0 16px; border-radius:var(--sds-border-radius-4,4px); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; border:1px solid transparent; }
+.lm-btn--primary { background:var(--sds-bg-primary-active,#202020); color:#fff; border-color:var(--sds-bg-primary-active,#202020); }
+.lm-btn--primary:hover { background:var(--sds-bg-primary-hover,#000); }
+.lm-btn--secondary { background:var(--sds-bg-neutralWhite-default,#fff); color:var(--sds-text-neutral-title,#202020); border-color:var(--sds-border-primary-default,#a6a6a6); }
+.lm-btn--secondary:hover { background:var(--sds-bg-neutralGrey-light2,#f0f0f0); }
+
+/* ── Add Employees Right Panel ────────────────────────────────── */
+.add-emp-backdrop {
+  position:fixed; inset:0; background:rgba(32,32,32,0.48);
+  z-index:600; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+.add-emp-backdrop.is-open { opacity:1; pointer-events:auto; }
+
+.add-emp-panel {
+  position:fixed; top:0; right:0; bottom:0; width:720px; max-width:94vw;
+  background:#fff; z-index:601; overflow:hidden;
+  display:flex; flex-direction:column;
+  transform:translateX(100%);
+  transition:transform 0.28s cubic-bezier(0.22,1,0.36,1);
+  box-shadow:-8px 0 32px rgba(32,32,32,0.16); }
+.add-emp-panel.is-open { transform:translateX(0); }
+
+.add-emp-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 24px; border-bottom:1px solid var(--sds-border-neutralGrey-light2);
+  flex:0 0 auto; }
+.add-emp-head-title {
+  font-size:var(--sds-title-xxs-bold-font-size);
+  font-weight:var(--sds-title-xxs-bold-font-weight);
+  color:var(--sds-text-neutral-title); }
+
+.add-emp-body {
+  flex:1; display:flex; flex-direction:column; overflow:hidden;
+  padding:0 16px 16px; }
+.add-emp-toolbar {
+  display:flex; align-items:center; gap:8px;
+  padding:12px 0 0;
+  flex:0 0 auto; position:relative; }
+.add-emp-search-wrap { flex:1; position:relative; display:flex; align-items:center; }
+.add-emp-search-icon { position:absolute; left:10px; color:var(--sds-icon-neutral-default); pointer-events:none; }
+.add-emp-search {
+  width:100%; height:36px; border:1px solid var(--sds-border-primary-default);
+  border-radius:var(--sds-border-radius-4); padding:0 10px 0 34px;
+  font-family:inherit; font-size:var(--sds-body-m-book-font-size); outline:none; }
+.add-emp-search:focus { border-color:var(--sds-border-neutralBlue-active); }
+.add-emp-search::placeholder { color:var(--sds-text-neutral-ghost); }
+.add-emp-tool-btn {
+  width:36px; height:36px; flex:0 0 auto;
+  border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-4);
+  background:#fff; color:var(--sds-icon-neutral-default);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.add-emp-tool-btn:hover { background:var(--sds-bg-neutralGrey-light2); color:var(--sds-icon-neutral-hover); }
+.add-emp-tool-btn.is-active {
+  border-color:var(--sds-border-neutralBlue-active);
+  color:var(--sds-text-neutralBlue-active);
+  background:var(--sds-bg-neutralBlue-light1); }
+
+/* Filter popover */
+.add-emp-filter-wrap { position:relative; }
+.add-emp-filter-pop {
+  position:absolute; top:calc(100% + 6px); right:0; width:260px;
+  background:#fff; border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8);
+  box-shadow:0 8px 24px rgba(32,32,32,0.14); z-index:10;
+  padding:16px; display:none; }
+.add-emp-filter-pop.is-open { display:block; }
+.add-emp-filter-grp { margin-bottom:14px; }
+.add-emp-filter-grp:last-of-type { margin-bottom:0; }
+.add-emp-filter-grp-lbl {
+  font-size:var(--sds-body-s-medium-font-size); font-weight:var(--sds-body-s-medium-font-weight);
+  color:var(--sds-text-neutral-ghost); text-transform:uppercase; letter-spacing:.04em;
+  margin-bottom:8px; }
+.add-emp-filter-opt {
+  display:flex; align-items:center; gap:8px; padding:5px 0; cursor:pointer;
+  font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutral-label); }
+.add-emp-filter-opt input[type=checkbox] { accent-color:var(--sds-bg-neutralBlue-active); }
+.add-emp-filter-actions {
+  display:flex; gap:8px; padding-top:12px;
+  border-top:1px solid var(--sds-border-neutralGrey-light2); margin-top:12px; }
+
+/* Table */
+.add-emp-table-wrap { flex:1; overflow-y:auto; padding-top:16px; }
+.add-emp-table-inner {
+  border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-8);
+  overflow:hidden; }
+.add-emp-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.add-emp-table colgroup col:nth-child(1) { width:44px; }
+.add-emp-table colgroup col:nth-child(2) { width:35%; }
+.add-emp-table colgroup col:nth-child(3) { width:20%; }
+.add-emp-table colgroup col:nth-child(4) { width:20%; }
+.add-emp-table colgroup col:nth-child(5) { width:25%; }
+.add-emp-th {
+  position:sticky; top:0; background:var(--sds-bg-neutralBlue-light1); z-index:2;
+  padding:10px 12px; text-align:left;
+  font-size:var(--sds-body-s-medium-font-size); font-weight:var(--sds-body-s-medium-font-weight);
+  color:var(--sds-text-neutral-ghost);
+  border-bottom:1px solid var(--sds-border-neutralGrey-light2); white-space:nowrap; }
+.add-emp-td {
+  padding:10px 12px; border-bottom:1px solid var(--sds-border-neutralGrey-light2);
+  font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutral-label);
+  vertical-align:middle; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.add-emp-tr:last-child .add-emp-td { border-bottom:none; }
+.add-emp-tr:hover .add-emp-td { background:var(--sds-bg-neutralGrey-light1); }
+.add-emp-tr.is-selected .add-emp-td { background:var(--sds-bg-neutralBlue-light1); }
+.add-emp-name-cell { display:flex; align-items:center; gap:10px; overflow:hidden; }
+.add-emp-av { width:32px; height:32px; border-radius:50%; background-size:cover; background-position:center; flex:0 0 32px; }
+.add-emp-name-info { min-width:0; overflow:hidden; }
+.add-emp-name-row { display:flex; align-items:center; gap:8px; min-width:0; }
+.add-emp-name-text {
+  font-size:var(--sds-body-m-book-font-size); color:var(--sds-text-neutralBlue-active);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
+.add-emp-name-row .emp-badge { flex:0 0 auto; }
+.add-emp-online { font-size:11px; color:var(--sds-text-neutral-ghost); }
+/* In-lobby indicator — SDS emp-badge pattern, mirrors calibration-landing / lobby-landing */
+.emp-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  height:22px; padding:0 8px 0 6px;
+  border-radius:20px; border:none; cursor:pointer;
+  font-size:11px; font-weight:600; font-family:inherit;
+  line-height:1; white-space:nowrap; user-select:none;
+  transition:filter 0.12s;
+}
+.emp-badge:hover { filter:brightness(0.93); }
+.emp-badge svg { flex-shrink:0; }
+.emp-badge--lobby {
+  background:var(--sds-bg-neutralGrey-hover,#e4e4e4);
+  color:var(--sds-text-neutral-title,#131313);
+}
+/* Portal tooltip (body-level, escapes overflow) */
+#aepPortalTooltip {
+  position:fixed; background:var(--sds-bg-neutralWhite-default); color:var(--sds-text-neutral-label);
+  font-family:'DarwinSans',sans-serif;
+  font-size:var(--sds-body-s-book-font-size); font-weight:var(--sds-body-s-book-font-weight); line-height:var(--sds-body-s-book-line-height);
+  padding:8px 12px; border-radius:4px; white-space:normal;
+  min-width:160px; max-width:240px; text-align:left;
+  pointer-events:none; opacity:0; transition:opacity 0.15s ease;
+  z-index:9999; box-shadow:0 4px 16px rgba(32,32,32,0.14), 0 1px 4px rgba(32,32,32,0.08);
+  transform:translateX(-50%); }
+#aepPortalTooltip.is-visible { opacity:1; }
+#aepPortalTooltip::after {
+  content:''; position:absolute; top:100%; left:var(--tip-arrow-left, 50%); transform:translateX(-50%);
+  border:5px solid transparent; border-top-color:var(--sds-bg-neutralWhite-default); }
+.add-emp-empty {
+  padding:64px 24px; text-align:center;
+  color:var(--sds-text-neutral-ghost); font-size:var(--sds-body-m-book-font-size); }
+
+/* Footer — lives inside .add-emp-body, inherits 16px side padding from wrapper */
+.add-emp-footer { flex:0 0 auto; }
+.add-emp-footer-default {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 0; gap:12px;
+  border-top:1px solid var(--sds-border-neutralGrey-light2); }
+.add-emp-page-info { font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-ghost); white-space:nowrap; }
+.add-emp-pagination { display:flex; align-items:center; gap:2px; }
+.add-emp-pg-btn {
+  min-width:28px; height:28px; padding:0 6px;
+  border:1px solid transparent; border-radius:var(--sds-border-radius-4);
+  background:transparent; cursor:pointer;
+  font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-label);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-family:inherit; }
+.add-emp-pg-btn:hover:not(:disabled) { background:var(--sds-bg-neutralGrey-light2); }
+.add-emp-pg-btn.is-current { background:var(--sds-bg-neutralBlue-active); color:#fff; border-color:var(--sds-bg-neutralBlue-active); }
+.add-emp-pg-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.add-emp-per-page { display:flex; align-items:center; gap:6px; font-size:var(--sds-body-s-book-font-size); color:var(--sds-text-neutral-ghost); white-space:nowrap; }
+.add-emp-per-page select {
+  height:28px; border:1px solid var(--sds-border-neutralGrey-light2);
+  border-radius:var(--sds-border-radius-4); padding:0 22px 0 8px;
+  font-family:inherit; font-size:var(--sds-body-s-book-font-size); cursor:pointer; appearance:none;
+  background:url("data:image/svg+xml,%3Csvg width='8' height='5' viewBox='0 0 8 5' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l3 3 3-3' stroke='%23797979' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 6px center #fff; }
+
+/* Bulk action bar — no margin needed, body wrapper provides 16px inset */
+.add-emp-bulk-bar {
+  display:none; align-items:center; justify-content:space-between;
+  padding:14px 16px;
+  background:var(--sds-bg-primary-active);
+  border-radius:var(--sds-border-radius-8); }
+.add-emp-bulk-bar.is-visible { display:flex; }
+.add-emp-bulk-count { font-size:var(--sds-body-m-medium-font-size); font-weight:500; color:#fff; }
+.add-emp-bulk-btn {
+  height:32px; padding:0 16px;
+  border:1px solid rgba(255,255,255,0.7); border-radius:var(--sds-border-radius-4);
+  background:transparent; color:#fff; font-family:inherit;
+  font-size:var(--sds-body-m-medium-font-size); font-weight:500; cursor:pointer; }
+.add-emp-bulk-btn:hover { background:rgba(255,255,255,0.1); }
+
+/* Hidden helper */
+.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<!-- [SDS: Global Header] -->
+<header class="sds-global-header" role="banner">
+  <div class="sds-app-switcher" role="button" tabindex="0"><img src="../assets/globalmenu.png" alt="Menu" class="sds-app-switcher-img"></div>
+  <div class="sds-brand">
+    <img src="../assets/dblogo.png" alt="darwinbox" class="sds-brand-img">
+  </div>
+  <div class="sds-global-search" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" placeholder="Search" aria-label="Global search">
+  </div>
+  <div class="sds-header-actions">
+    <button class="sds-icon-btn" aria-label="Recent activity">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button class="sds-icon-btn" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+      <span class="sds-count-badge">3</span>
+    </button>
+    <button class="sds-icon-btn" aria-label="Assistant" onclick="toggleAgentChat()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.9 5.6L19.5 10 14.7 13.4l1.5 5.6L12 15.8 7.8 19l1.5-5.6L4.5 10l5.6-1.4Z"/></svg>
+    </button>
+    <div class="sds-avatar" aria-label="Account menu" role="button" tabindex="0"></div>
+  </div>
+</header>
+
+<!-- Module sub-nav removed — matches the calibration landing / lobby chrome (breadcrumb lives in the charcoal bar). -->
+
+<!-- Page wrap: fills remaining height below the global header -->
+<div class="cl-page-wrap">
+
+  <!-- [SDS: Page Header — charcoal bar: module icon + breadcrumb + primary CTA] -->
+  <div class="cl-page-header">
+    <div class="phb-left">
+      <span class="phb-module-icon" aria-hidden="true">
+        <img src="../assets/performace.png" alt="" class="phb-module-img">
+      </span>
+      <span class="phb-divider"></span>
+      <nav class="phb-breadcrumb" aria-label="Breadcrumb">
+        <a class="phb-crumb" id="cycleBreadcrumb" onclick="goBack()">FY26 Talent Review</a>
+        <span class="phb-sep">/</span>
+        <span class="phb-crumb phb-crumb--current" id="clPageCurrent">Create Lobby</span>
+      </nav>
+    </div>
+    <div class="cl-header-actions">
+      <button class="phb-btn" id="clCreateBtn" disabled onclick="submitCreateLobby()">Create Lobby</button>
+    </div>
+  </div>
+
+  <!-- Two-column layout: 313px sidebar + flex-1 main -->
+  <div class="cl-layout">
+    <!-- Left sidebar: Lobby Details form -->
+    <aside class="cl-sidebar">
+      <div class="cl-sidebar-title">Lobby Details</div>
+
+      <!-- Saved-view source — shown only when arriving via "Use filters" on a saved view.
+           Populated by _applyViewHandoff(): the auto-maintained notice + the view's filters
+           as read-only chips, so the user can see the rule before committing. -->
+      <div class="cl-view-src" id="clViewSource" hidden>
+        <div class="cl-view-src__banner">
+          <svg class="cl-view-src__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <div>
+            <div class="cl-view-src__title">Automatically maintained</div>
+            <div class="cl-view-src__body">Employees are added and removed as they match the filters below — you don't add them by hand.</div>
+          </div>
+        </div>
+        <div class="cl-view-src__label">Filters from <strong id="clViewName">this view</strong></div>
+        <div class="cl-view-src__chips" id="clViewChips"></div>
+      </div>
+
+      <!-- Lobby Name -->
+      <div class="cl-field">
+        <label class="cl-label" for="clLobbyName">
+          Lobby Name <span class="req">*</span>
+        </label>
+        <input class="cl-input" id="clLobbyName" type="text"
+          placeholder="e.g. Product Leadership" maxlength="60"
+          oninput="validateCreateLobby()" onblur="validateCreateLobbyBlur()" autocomplete="off">
+        <span class="cl-input-error" id="clNameError">Name is required</span>
+      </div>
+
+      <!-- Owners -->
+      <div class="cl-field">
+        <label class="cl-label">
+          Owners
+          <span class="info-icon" tabindex="0" data-tooltip="Full access — manage participants, edit &amp; submit ratings, publish decisions, and change lobby settings." onmouseenter="showInfoTooltip(this)" onmouseleave="hideInfoTooltip()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>
+          <span class="req">*</span>
+        </label>
+        <span class="cl-field-hint">Runs the lobby end-to-end — edits, submits, and publishes.</span>
+        <div class="pill-input-wrap" id="ownersWrap" onclick="togglePillDropdown('owners')">
+          <div id="ownersPills" style="display:contents"></div>
+          <span id="ownersPlaceholder" style="font-size:var(--sds-body-m-book-font-size);color:var(--sds-text-neutral-disabled);align-self:center;padding:4px 0;">Select owners…</span>
+          <div class="pill-dropdown" id="ownersDropdown" hidden onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+
+      <!-- Moderator -->
+      <div class="cl-field">
+        <label class="cl-label">
+          Moderator
+          <span class="info-icon" tabindex="0" data-tooltip="Can run the session, edit ratings, and add comments. Cannot publish or change lobby settings." onmouseenter="showInfoTooltip(this)" onmouseleave="hideInfoTooltip()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>
+        </label>
+        <span class="cl-field-hint">Leads the calibration session and can adjust ratings live.</span>
+        <div class="pill-input-wrap" id="moderatorWrap" onclick="togglePillDropdown('moderator')">
+          <div id="moderatorPills" style="display:contents"></div>
+          <span id="moderatorPlaceholder" style="font-size:var(--sds-body-m-book-font-size);color:var(--sds-text-neutral-disabled);align-self:center;padding:4px 0;">Select moderators…</span>
+          <div class="pill-dropdown" id="moderatorDropdown" hidden onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+
+      <!-- Facilitator -->
+      <div class="cl-field">
+        <label class="cl-label">
+          Facilitator
+          <span class="info-icon" tabindex="0" data-tooltip="Can view the session and add comments. Cannot edit ratings, submit, or publish." onmouseenter="showInfoTooltip(this)" onmouseleave="hideInfoTooltip()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>
+        </label>
+        <span class="cl-field-hint">Guides the discussion; comments without changing ratings.</span>
+        <div class="pill-input-wrap" id="facilitatorWrap" onclick="togglePillDropdown('facilitator')">
+          <div id="facilitatorPills" style="display:contents"></div>
+          <span id="facilitatorPlaceholder" style="font-size:var(--sds-body-m-book-font-size);color:var(--sds-text-neutral-disabled);align-self:center;padding:4px 0;">Select facilitators…</span>
+          <div class="pill-dropdown" id="facilitatorDropdown" hidden onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+
+      <!-- Restricted Users -->
+      <div class="cl-field">
+        <label class="cl-label">
+          Restricted Users based on User Segments
+          <span class="info-icon" tabindex="0" data-tooltip="Only users in these segments can view this lobby's data" onmouseenter="showInfoTooltip(this)" onmouseleave="hideInfoTooltip()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none"/></svg></span>
+        </label>
+        <div class="pill-input-wrap" id="segmentsWrap" onclick="togglePillDropdown('segments')">
+          <div id="segmentsPills" style="display:contents"></div>
+          <span id="segmentsPlaceholder" style="font-size:var(--sds-body-m-book-font-size);color:var(--sds-text-neutral-disabled);align-self:center;padding:4px 0;">Select segments…</span>
+          <div class="pill-dropdown" id="segmentsDropdown" hidden onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+
+      <!-- [SDS: Ideal Distribution — accordion; defaults to calibration-process curve, editable when unchecked] -->
+      <div class="cl-accordion">
+        <button type="button" class="cl-accordion-trigger is-collapsed" id="idealDistTrigger" aria-expanded="false" aria-controls="idealDistBody" onclick="toggleIdealDist()">
+          <span>Ideal Distribution</span>
+          <svg class="cl-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="cl-accordion-body is-hidden" id="idealDistBody">
+          <label class="cl-idl-check" onclick="toggleIdealSameAsProcess(event)">
+            <span class="csp-checkbox is-checked" id="idealSameChk" role="checkbox" aria-checked="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="cl-idl-check-label">Same as calibration process</span>
+          </label>
+          <div class="cl-norm-list" id="idealNormList"></div>
+        </div>
+      </div>
+
+      <!-- [SDS: Mandatory comments — accordion; one row per calibration parameter, comments
+           required on change by default. Cards built by renderMandatoryComments(). -->
+      <div class="cl-accordion">
+        <button type="button" class="cl-accordion-trigger is-collapsed" id="mandCommentsTrigger" aria-expanded="false" aria-controls="mandCommentsBody" onclick="toggleMandComments()">
+          <span>Mandatory comments</span>
+          <svg class="cl-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="cl-accordion-body is-hidden" id="mandCommentsBody">
+          <div class="cl-norm-list" id="mandCommentsList"></div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Right main: employee list (empty state or table) -->
+    <div class="cl-main" id="clMain">
+      <!-- Empty state — shown when no employees added yet -->
+      <div class="cl-empty-state" id="clEmptyState">
+        <img src="../assets/empty.png" alt="" aria-hidden="true" class="cl-empty-art">
+        <div class="cl-empty-title">No Employees Added yet</div>
+        <div class="cl-split-btn" id="addEmpSplit">
+          <button class="cl-split-btn__main" type="button" onclick="openAddEmpPanel()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Employees
+          </button>
+          <button class="cl-split-btn__toggle" type="button" id="addEmpSplitToggle"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="addEmpMenu" aria-label="More add options"
+            onclick="toggleAddEmpMenu(event)">
+            <svg class="cl-split-btn__caret" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="cl-split-menu" id="addEmpMenu" role="menu" aria-label="Add employees options" hidden>
+            <button class="cl-split-menu__item" type="button" role="menuitem" onclick="importEmployees(event)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              <span class="cl-split-menu__label">Import Employees</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Filled state: employee table with toolbar + pagination -->
+      <div class="cl-emp-table-wrap" id="clEmpTableWrap" style="display:none">
+        <!-- Toolbar -->
+        <div class="cl-emp-toolbar">
+          <div class="cl-emp-search-wrap" id="clEmpSearchWrap">
+            <!-- Collapsed: SDS icon-search button. Click expands to the input; blur-when-empty re-collapses. -->
+            <button class="add-emp-tool-btn cl-emp-search-toggle" id="clEmpSearchBtn" type="button"
+              title="Search" aria-label="Search" onclick="expandClEmpSearch()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </button>
+            <div class="cl-emp-search-field" id="clEmpSearchField" hidden>
+              <span class="cl-emp-search-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </span>
+              <input class="cl-emp-search" id="clEmpSearch" type="text"
+                placeholder="Search by Name" oninput="renderClEmpTable()" onblur="collapseClEmpSearchIfEmpty()">
+            </div>
+          </div>
+          <div class="cl-emp-toolbar-right">
+            <button class="add-emp-tool-btn" title="Filter" onclick="openSelectFilters()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 3H2l8 9.46V19l4 2V12.46L22 3z"/></svg>
+            </button>
+            <button class="add-emp-tool-btn" title="Column settings" onclick="openColSettings('create-lobby')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <div class="cl-split-btn cl-split-btn--secondary" id="addEmpSplit2">
+              <button class="cl-split-btn__main" type="button" onclick="openAddEmpPanel()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Employees
+              </button>
+              <button class="cl-split-btn__toggle" type="button" id="addEmpSplitToggle2"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="addEmpMenu2" aria-label="More add options"
+                onclick="toggleAddEmpMenu(event)">
+                <svg class="cl-split-btn__caret" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="cl-split-menu" id="addEmpMenu2" role="menu" aria-label="Add employees options" hidden>
+                <button class="cl-split-menu__item" type="button" role="menuitem" onclick="importEmployees(event)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                  <span class="cl-split-menu__label">Import Employees</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Table -->
+        <div class="cl-emp-table-inner">
+          <table class="cl-emp-table">
+            <colgroup><col/><col/><col/><col/><col/><col/></colgroup>
+            <thead>
+              <tr>
+                <th class="cl-emp-th"><input type="checkbox" id="clEmpSelectAll" onchange="onClEmpSelectAll(this.checked)" style="accent-color:var(--sds-bg-neutralBlue-active)"></th>
+                <th class="cl-emp-th">Employee Name</th>
+                <th class="cl-emp-th">Business Unit</th>
+                <th class="cl-emp-th">Department</th>
+                <th class="cl-emp-th">Designation</th>
+                <th class="cl-emp-th"></th>
+              </tr>
+            </thead>
+            <tbody id="clEmpTableBody"></tbody>
+          </table>
+        </div>
+        <!-- Bulk remove bar (shown when ≥1 row checked) — sits between table and pagination -->
+        <div class="cl-emp-bulk-bar" id="clEmpBulkBar">
+          <span class="cl-emp-bulk-count" id="clEmpBulkCount">0 Selected</span>
+          <button class="cl-emp-bulk-remove-btn" onclick="bulkRemoveClEmp()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+            Remove
+          </button>
+        </div>
+        <!-- Footer -->
+        <div class="cl-emp-table-footer">
+          <span class="add-emp-page-info" id="clEmpPageInfo">0 records</span>
+          <div class="add-emp-pagination" id="clEmpPagination"></div>
+          <div class="add-emp-per-page">
+            <select id="clEmpPerPage" onchange="onClEmpPerPageChange()">
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+            <span>per page</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.cl-page-wrap -->
+
+<!-- Add Employees Right Panel -->
+<div class="add-emp-backdrop" id="addEmpBackdrop" onclick="closeAddEmpPanel()"></div>
+
+<!-- Import Employees warning modal (SDS centered dialog) -->
+<div class="lm-backdrop" id="importWarnBackdrop" onclick="closeImportWarnModal()"></div>
+<div class="lm-modal" id="importWarnModal" role="dialog" aria-modal="true" aria-labelledby="importWarnTitle">
+  <div class="lm-head">
+    <span class="lm-icon lm-icon--warning" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10.6 3.5 2 19a1.6 1.6 0 0 0 1.4 2.4h17.2A1.6 1.6 0 0 0 22 19L13.4 3.5a1.6 1.6 0 0 0-2.8 0Z" fill="currentColor"/><path d="M12 9v4.5M12 17h.01" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    <div class="lm-title" id="importWarnTitle">Employees are added in the Import Center</div>
+    <button class="lm-close" type="button" aria-label="Close" onclick="closeImportWarnModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="lm-body">
+    Continuing takes you to the <strong>Import Center</strong>, which isn't linked to this lobby setup. Once your employee import completes successfully, this lobby is <strong>created automatically</strong> with those employees — you won't need to come back here.
+  </div>
+  <div class="lm-footer">
+    <button class="lm-btn lm-btn--secondary" type="button" onclick="closeImportWarnModal()">Cancel</button>
+    <button class="lm-btn lm-btn--primary" type="button" onclick="goToImportCenter()">Go to Import Center</button>
+  </div>
+</div>
+<aside class="add-emp-panel" id="addEmpPanel" aria-label="Add Employees">
+
+  <!-- Header -->
+  <div class="add-emp-head">
+    <span class="add-emp-head-title">Add Employees</span>
+    <button class="ic-btn" onclick="closeAddEmpPanel()" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Body: 16px inset from panel walls (left / right / bottom) -->
+  <div class="add-emp-body">
+
+  <!-- Toolbar: search + filter + settings -->
+  <div class="add-emp-toolbar">
+    <div class="add-emp-search-wrap">
+      <span class="add-emp-search-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </span>
+      <input class="add-emp-search" id="addEmpSearch" type="text"
+        placeholder="Search by Name" oninput="onAddEmpSearch()">
+    </div>
+    <div class="add-emp-filter-wrap">
+      <button class="add-emp-tool-btn" id="addEmpFilterBtn"
+        onclick="toggleAddEmpFilter()" title="Filter" aria-label="Filter">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 3H2l8 9.46V19l4 2V12.46L22 3z"/></svg>
+      </button>
+      <div class="add-emp-filter-pop" id="addEmpFilterPop">
+        <div class="add-emp-filter-grp" id="addEmpFilterBU">
+          <div class="add-emp-filter-grp-lbl">Business Unit</div>
+          <!-- populated by JS -->
+        </div>
+        <div class="add-emp-filter-grp" id="addEmpFilterDept">
+          <div class="add-emp-filter-grp-lbl">Department</div>
+          <!-- populated by JS -->
+        </div>
+        <div class="add-emp-filter-grp" id="addEmpFilterDesg">
+          <div class="add-emp-filter-grp-lbl">Designation</div>
+          <!-- populated by JS -->
+        </div>
+        <div class="add-emp-filter-actions">
+          <button class="sds-btn-secondary" style="flex:1" onclick="clearAddEmpFilters()">Clear</button>
+          <button class="sds-btn-primary" style="flex:1" onclick="applyAddEmpFilters()">Apply</button>
+        </div>
+      </div>
+    </div>
+    <button class="add-emp-tool-btn" title="Column settings"
+      onclick="openColSettings('create-lobby')" aria-label="Column settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="add-emp-table-wrap" id="addEmpTableWrap">
+    <div class="add-emp-table-inner">
+    <table class="add-emp-table">
+      <colgroup><col/><col/><col/><col/><col/></colgroup>
+      <thead>
+        <tr>
+          <th class="add-emp-th">
+            <input type="checkbox" id="addEmpSelectAll" onchange="onAddEmpSelectAll(this.checked)"
+              style="accent-color:var(--sds-bg-neutralBlue-active)">
+          </th>
+          <th class="add-emp-th">Employee Name</th>
+          <th class="add-emp-th">Business Unit</th>
+          <th class="add-emp-th">Department</th>
+          <th class="add-emp-th">Designation</th>
+        </tr>
+      </thead>
+      <tbody id="addEmpTableBody"></tbody>
+    </table>
+    </div><!-- /.add-emp-table-inner -->
+  </div><!-- /.add-emp-table-wrap -->
+
+  <!-- Footer: default pagination + bulk bar (mutually exclusive) — inside body so all content is 16px inset -->
+  <div class="add-emp-footer">
+    <div class="add-emp-bulk-bar" id="addEmpBulkBar">
+      <span class="add-emp-bulk-count" id="addEmpBulkCount">0/0 Records Selected</span>
+      <button class="add-emp-bulk-btn" onclick="confirmAddEmployees()">Add Employees</button>
+    </div>
+    <div class="add-emp-footer-default" id="addEmpFooterDefault">
+      <span class="add-emp-page-info" id="addEmpPageInfo">0 records</span>
+      <div class="add-emp-pagination" id="addEmpPagination"></div>
+      <div class="add-emp-per-page">
+        <select id="addEmpPerPage" onchange="onAddEmpPerPageChange()">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+        <span>per page</span>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /.add-emp-body -->
+
+  <!-- Select Filters — in-panel drill-in over the employee table -->
+  <aside class="sf-panel" id="sfPanel" aria-label="Select Filters">
+    <div class="sf-head">
+      <button class="sf-back" onclick="closeSelectFilters()" aria-label="Back to employees">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <span class="sf-title">Select Filters</span>
+    </div>
+    <div class="sf-search-wrap">
+      <div class="sf-search-inner">
+        <span class="sf-search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input class="sf-search-input" type="text" placeholder="Search Filters">
+      </div>
+    </div>
+    <div class="sf-list" id="sfList">
+      <!-- Accordion items injected by JS -->
+    </div>
+    <div class="sf-footer">
+      <button class="sds-btn-secondary" onclick="closeSelectFilters()">Cancel</button>
+      <button class="sds-btn-primary" onclick="applySelectFilters()">Apply</button>
+    </div>
+  </aside>
+
+</aside>
+
+<!-- SDS Toast stack -->
+<div class="sds-toast-stack" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+<!-- Portal tooltip for lobby names (escapes overflow clipping) -->
+<div id="aepPortalTooltip"></div>
+<!-- Portal: read-only normalization distribution popover (eye icon on ideal-dist cards) -->
+<div class="cl-norm-pop" id="normDistPop" role="tooltip" aria-hidden="true">
+  <div class="cl-norm-pop-title" id="normDistPopTitle"></div>
+  <div class="cl-norm-pop-tablewrap">
+    <table class="cl-norm-pop-table">
+      <thead><tr>
+        <th>Scale marker</th><th>Scale marks</th><th>Min marks</th><th>Max marks</th><th>Ideal %</th><th>Delta %</th>
+      </tr></thead>
+      <tbody id="normDistPopRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="../shared/org-data.js"></script>
+<script src="../shared/cohort-store.js"></script>
+<script>
+/* ── Bootstrap ──────────────────────────────────────────────────────── */
+const _params = new URLSearchParams(window.location.search);
+const CYCLE_ID = _params.get('cycleId') || 'cyc-eng';
+const CYCLE = ORG_DATA.cycles[CYCLE_ID] || ORG_DATA.cycles['cyc-eng'];
+
+/* Edit-mode bootstrap — present when navigated via "Edit lobby" action */
+const _editLobbyId = _params.get('lobbyId');
+const EDIT_MODE = _params.get('mode') === 'edit' && !!_editLobbyId && !!ORG_DATA.lobbies[_editLobbyId];
+const EDIT_LOBBY = EDIT_MODE ? ORG_DATA.lobbies[_editLobbyId] : null;
+
+// Update breadcrumb with cycle name
+document.getElementById('cycleBreadcrumb').textContent = CYCLE.name;
+
+// Swap page chrome for edit mode (breadcrumb current + CTA label)
+if (EDIT_MODE) {
+  const bcCurrent = document.getElementById('clPageCurrent');
+  if (bcCurrent) bcCurrent.textContent = 'Edit Lobby';
+  document.title = 'Edit Lobby — Talent Calibration';
+  const cta = document.getElementById('clCreateBtn');
+  if (cta) cta.textContent = 'Update Lobby';
+}
+
+function goBack() {
+  window.location.href = 'calibration-landing_Preview.html?cycleId=' + CYCLE_ID;
+}
+
+/* ── H09-H12: Create Manually ───────────────────────────────────── */
+// State for the create-manually flow
+const _clState = { selectedOwners: [], selectedSegments: [], selectedEmployees: [], extraFieldsMap: {} };
+
+const EXTRA_FIELD_DEFS = {
+  moderator:   { label: 'Moderator',   placeholder: 'Select moderators…' },
+  facilitator: { label: 'Facilitator', placeholder: 'Select facilitators…' },
+};
+
+// Generic helpers so pill functions work for any key
+function _pillOpts(key) {
+  if (key === 'owners') return ORG_DATA.hrbps;
+  if (key === 'segments') return SEGMENT_OPTIONS;
+  return ORG_DATA.hrbps; // moderator / facilitator use HRBP list
+}
+function _pillArr(key) {
+  if (key === 'owners') return _clState.selectedOwners;
+  if (key === 'segments') return _clState.selectedSegments;
+  if (!_clState.extraFieldsMap[key]) _clState.extraFieldsMap[key] = [];
+  return _clState.extraFieldsMap[key];
+}
+
+const SEGMENT_OPTIONS = [
+  { id: 'seg-apac', name: 'APAC Region', img: null },
+  { id: 'seg-emea', name: 'EMEA Region', img: null },
+  { id: 'seg-sr',   name: 'Senior Band (L5+)', img: null },
+  { id: 'seg-new',  name: 'New Joiners (<1yr)', img: null }
+];
+
+/* Multi-select pill input */
+function renderPills(key, allOptions, selectedIds) {
+  const pils = document.getElementById(`${key}Pills`);
+  const ph   = document.getElementById(`${key}Placeholder`);
+  const dd   = document.getElementById(`${key}Dropdown`);
+
+  // Render pills (max 4 visible + "+N more")
+  const MAX_VISIBLE = 4;
+  const selObjs = selectedIds.map(id => allOptions.find(o => o.id === id)).filter(Boolean);
+  const visible = selObjs.slice(0, MAX_VISIBLE);
+  const overflow = selObjs.length - MAX_VISIBLE;
+
+  pils.innerHTML = visible.map(o => `
+    <span class="pill-chip">
+      ${o.img ? `<div class="pav" style="background-image:url(${o.img})"></div>` : ''}
+      ${o.name}
+      <button class="pill-chip-remove" onclick="removePill('${key}','${o.id}',event)" aria-label="Remove ${o.name}">×</button>
+    </span>
+  `).join('') + (overflow > 0 ? `<span class="pill-overflow">+${overflow} more</span>` : '');
+  ph.style.display = selectedIds.length === 0 ? '' : 'none';
+
+  // Render dropdown options
+  dd.innerHTML = allOptions.map(o => {
+    const isSel = selectedIds.includes(o.id);
+    // Build subtitle: "HRBP — Engineering" → "Engineering | HRBP"
+    let subtitle = '';
+    if (o.role) {
+      const parts = o.role.split(' — ');
+      subtitle = parts.length >= 2 ? `${parts[1]} | ${parts[0]}` : o.role;
+    }
+    return `<div class="pill-dropdown-item ${isSel ? 'is-selected' : ''}" onclick="togglePill('${key}','${o.id}',event)">
+      ${o.img ? `<div class="pdav" style="background-image:url(${o.img})"></div>` : ''}
+      <div class="pdi-info">
+        <span class="pdi-name">${o.name}</span>
+        ${subtitle ? `<span class="pdi-sub">${subtitle}</span>` : ''}
+      </div>
+      ${isSel ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+    </div>`;
+  }).join('');
+
+  validateCreateLobby();
+}
+
+function togglePillDropdown(key) {
+  const dd = document.getElementById(`${key}Dropdown`);
+  dd.hidden = !dd.hidden;
+}
+
+function togglePill(key, id, e) {
+  e && e.stopPropagation();
+  const allOpts = _pillOpts(key);
+  const arr = _pillArr(key);
+  const idx = arr.indexOf(id);
+  if (idx === -1) arr.push(id); else arr.splice(idx, 1);
+  renderPills(key, allOpts, arr);
+}
+
+function removePill(key, id, e) {
+  e && e.stopPropagation();
+  const allOpts = _pillOpts(key);
+  const arr = _pillArr(key);
+  const idx = arr.indexOf(id);
+  if (idx !== -1) arr.splice(idx, 1);
+  renderPills(key, allOpts, arr);
+}
+
+// Close pill dropdowns + add-field menu on outside click
+document.addEventListener('click', e => {
+  // Close add-field menu
+  const menu = document.getElementById('clAddFieldMenu');
+  const btn  = document.getElementById('clAddFieldBtn');
+  if (menu && btn && !btn.contains(e.target)) menu.hidden = true;
+
+  // Close all pill dropdowns (static + dynamic)
+  const keys = ['owners', 'segments', ...Object.keys(_clState.extraFieldsMap)];
+  keys.forEach(key => {
+    const wrap = document.getElementById(`${key}Wrap`);
+    const dd   = document.getElementById(`${key}Dropdown`);
+    if (wrap && dd && !wrap.contains(e.target)) dd.hidden = true;
+  });
+});
+
+/* ── Extra fields (Moderator / Facilitator) ── */
+function toggleAddFieldMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('clAddFieldMenu');
+  // Reflect already-added state
+  ['moderator','facilitator'].forEach(type => {
+    const item = document.getElementById(`clMenu${type.charAt(0).toUpperCase()+type.slice(1)}`);
+    if (item) item.classList.toggle('is-disabled', _clState.extraFieldsMap[type] !== undefined);
+  });
+  menu.hidden = !menu.hidden;
+}
+
+function addExtraField(type, e) {
+  e && e.stopPropagation();
+  if (_clState.extraFieldsMap[type] !== undefined) return; // already added
+  _clState.extraFieldsMap[type] = [];
+
+  const def = EXTRA_FIELD_DEFS[type];
+  const container = document.getElementById('clExtraFields');
+  const fieldEl = document.createElement('div');
+  fieldEl.className = 'cl-field';
+  fieldEl.id = `clExtraField-${type}`;
+  fieldEl.innerHTML = `
+    <div class="cl-extra-field-label-row">
+      <label class="cl-label" style="margin-bottom:0">${def.label}</label>
+      <button class="cl-extra-field-remove" onclick="removeExtraField('${type}',event)" aria-label="Remove ${def.label}">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="pill-input-wrap" id="${type}Wrap" onclick="togglePillDropdown('${type}')">
+      <div id="${type}Pills" style="display:contents"></div>
+      <span id="${type}Placeholder" style="font-size:var(--sds-body-m-book-font-size);color:var(--sds-text-neutral-disabled);align-self:center;padding:4px 0;">${def.placeholder}</span>
+      <div class="pill-dropdown" id="${type}Dropdown" hidden onclick="event.stopPropagation()"></div>
+    </div>`;
+  container.appendChild(fieldEl);
+
+  // Populate dropdown options
+  renderPills(type, ORG_DATA.hrbps, _clState.extraFieldsMap[type]);
+  document.getElementById('clAddFieldMenu').hidden = true;
+}
+
+function removeExtraField(type, e) {
+  e && e.stopPropagation();
+  delete _clState.extraFieldsMap[type];
+  const el = document.getElementById(`clExtraField-${type}`);
+  if (el) el.remove();
+}
+
+/* ── Add Employees Panel ──────────────────────────────────────────── */
+
+// BU mapping — derive from department
+function _empBU(emp) {
+  const d = (emp.function || emp.department || '').toLowerCase();
+  if (d.includes('engineer') || d.includes('tech') || d.includes('platform')) return 'Engineering BU';
+  if (d.includes('product') || d.includes('design') || d.includes('ux')) return 'Product BU';
+  if (d.includes('sales') || d.includes('revenue') || d.includes('account')) return 'Sales BU';
+  if (d.includes('market')) return 'Marketing BU';
+  if (d.includes('hr') || d.includes('people')) return 'People BU';
+  if (d.includes('finance') || d.includes('ops')) return 'Operations BU';
+  return 'Corporate BU';
+}
+
+const _aepState = {
+  pool: [],          // all available employees
+  filtered: [],      // after search + filter
+  page: 1,
+  perPage: 10,
+  selected: new Set(),
+  filterBU: new Set(),
+  filterDept: new Set(),
+  filterDesg: new Set(),
+  pendingFilterBU: new Set(),
+  pendingFilterDept: new Set(),
+  pendingFilterDesg: new Set(),
+  lobbyMap: {},      // empId → [lobbyName, ...] for this cycle
+};
+
+function openAddEmpPanel() {
+  // Use all cycle employees as the pool (unassigned + already-selected), deduplicated by id
+  const _seen = new Set();
+  const all = ORG.employeesForCycle(CYCLE_ID).filter(e => _seen.has(e.id) ? false : (_seen.add(e.id), true));
+  _aepState.pool = all;
+  _aepState.selected = new Set(_clState.selectedEmployees);
+  // Build lobby map: empId → [lobbyName, ...]
+  _aepState.lobbyMap = {};
+  all.forEach(e => {
+    const lobs = ORG.lobbiesForEmployee(CYCLE_ID, e.id);
+    if (lobs.length) _aepState.lobbyMap[e.id] = lobs.map(l => l.name);
+  });
+  _aepState.filterBU.clear(); _aepState.filterDept.clear(); _aepState.filterDesg.clear();
+  _aepState.pendingFilterBU.clear(); _aepState.pendingFilterDept.clear(); _aepState.pendingFilterDesg.clear();
+  _aepState.page = 1;
+  _aepState.perPage = parseInt(document.getElementById('addEmpPerPage').value) || 10;
+
+  document.getElementById('addEmpSearch').value = '';
+  document.getElementById('addEmpFilterPop').classList.remove('is-open');
+  document.getElementById('addEmpFilterBtn').classList.remove('is-active');
+  document.getElementById('sfPanel').classList.remove('is-open');
+
+  _buildFilterOptions();
+  _aepApplyFilters();
+
+  document.getElementById('addEmpBackdrop').classList.add('is-open');
+  document.getElementById('addEmpPanel').classList.add('is-open');
+  document.getElementById('addEmpSearch').focus();
+}
+
+function closeAddEmpPanel() {
+  document.getElementById('addEmpBackdrop').classList.remove('is-open');
+  document.getElementById('addEmpPanel').classList.remove('is-open');
+}
+
+function showAepTooltip(btn) {
+  const tip = document.getElementById('aepPortalTooltip');
+  const names = (btn.dataset.lobbies || '').split('||').filter(Boolean);
+  tip.innerHTML = names.map(n => {
+    const d = document.createElement('div'); d.textContent = n; return d.innerHTML;
+  }).join('<br>');
+  const r = btn.getBoundingClientRect();
+  tip.style.left = (r.left + r.width / 2) + 'px';
+  tip.style.top  = (r.top - 8) + 'px';
+  tip.style.transform = 'translateX(-50%) translateY(-100%)';
+  tip.style.setProperty('--tip-arrow-left', '50%');
+  tip.classList.add('is-visible');
+}
+function hideAepTooltip() {
+  document.getElementById('aepPortalTooltip').classList.remove('is-visible');
+}
+
+/* Portal tooltip for sidebar info icons — escapes overflow:hidden on .cl-layout */
+function showInfoTooltip(el) {
+  const tip = document.getElementById('aepPortalTooltip');
+  const d = document.createElement('div');
+  d.textContent = el.dataset.tooltip || '';
+  tip.innerHTML = d.innerHTML;
+  // Make visible briefly to measure width, then position
+  tip.style.opacity = '0';
+  tip.style.display = 'block';
+  const tipW = tip.offsetWidth || 200;
+  tip.style.display = '';
+  tip.style.opacity = '';
+  const r = el.getBoundingClientRect();
+  const anchorX = r.left + r.width / 2;
+  // Clamp so tooltip stays within viewport
+  const margin = 8;
+  let left = anchorX - tipW / 2;
+  if (left < margin) left = margin;
+  if (left + tipW > window.innerWidth - margin) left = window.innerWidth - tipW - margin;
+  tip.style.left = left + 'px';
+  tip.style.top  = (r.top - 8) + 'px';
+  tip.style.transform = 'translateY(-100%)';
+  // Arrow points at actual icon, not tooltip center
+  tip.style.setProperty('--tip-arrow-left', (anchorX - left) + 'px');
+  tip.classList.add('is-visible');
+}
+function hideInfoTooltip() {
+  document.getElementById('aepPortalTooltip').classList.remove('is-visible');
+}
+
+function _buildFilterOptions() {
+  const bus   = [...new Set(_aepState.pool.map(_empBU))].sort();
+  const depts = [...new Set(_aepState.pool.map(e => e.function || e.department).filter(Boolean))].sort();
+  const desgs = [...new Set(_aepState.pool.map(e => e.role).filter(Boolean))].sort();
+
+  function makeOpts(containerId, items, pendingSet) {
+    const el = document.getElementById(containerId);
+    // Keep the label, replace only options
+    const lbl = el.querySelector('.add-emp-filter-grp-lbl');
+    el.innerHTML = '';
+    if (lbl) el.appendChild(lbl);
+    items.forEach(v => {
+      const label = document.createElement('label');
+      label.className = 'add-emp-filter-opt';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.value = v;
+      cb.checked = pendingSet.has(v);
+      cb.style.accentColor = 'var(--sds-bg-neutralBlue-active)';
+      cb.addEventListener('change', () => { if (cb.checked) pendingSet.add(v); else pendingSet.delete(v); });
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(v));
+      el.appendChild(label);
+    });
+  }
+
+  makeOpts('addEmpFilterBU',   bus,   _aepState.pendingFilterBU);
+  makeOpts('addEmpFilterDept', depts, _aepState.pendingFilterDept);
+  makeOpts('addEmpFilterDesg', desgs, _aepState.pendingFilterDesg);
+}
+
+/* ── Column Settings Panel ──────────────────────────────────────── */
+const CSP_COLUMNS = {
+  'calibration': [
+    { id:'name',      label:'Employee Name',       checked:true,  locked:true },
+    { id:'status',    label:'Status',              checked:true  },
+    { id:'overall',   label:'Overall Rating',      checked:true  },
+    { id:'competency',label:'Competency Overall',  checked:true  },
+    { id:'skill',     label:'Skill Overall',       checked:true  },
+    { id:'potential', label:'Potential',           checked:true  },
+    { id:'promotion', label:'Promotion Readiness', checked:false },
+    { id:'location',  label:'Location',            checked:false },
+    { id:'band',      label:'Band',                checked:false },
+    { id:'lobby',     label:'Lobby',               checked:false },
+  ],
+  'create-lobby': [
+    { id:'name',       label:'Name',                 checked:true, locked:true },
+    { id:'role',       label:'Role',                 checked:true  },
+    { id:'department', label:'Department',           checked:true  },
+    { id:'bu',         label:'Business Unit',        checked:false },
+    { id:'band',       label:'Band',                 checked:true  },
+    { id:'location',   label:'Location',             checked:true  },
+    { id:'manager',    label:'Manager',              checked:false },
+    { id:'experience', label:'Years of Experience',  checked:false },
+  ],
+  'lobby': [
+    { id:'name',      label:'Lobby Name',             checked:true, locked:true },
+    { id:'status',    label:'Status',                 checked:true },
+    { id:'users',     label:'Total Users',            checked:true },
+    { id:'moderator', label:'Moderator',              checked:true },
+    { id:'deviation', label:'Distribution Deviation', checked:true },
+    { id:'anomalies', label:'Anomalies',              checked:true },
+  ],
+};
+let _cspContext = 'create-lobby';
+let _cspState   = [];
+function openColSettings(context) {
+  _cspContext = context || 'create-lobby';
+  const cols = CSP_COLUMNS[_cspContext] || [];
+  _cspState = cols.map(c => ({ ...c }));
+  _renderCspColList();
+  document.querySelectorAll('#cspDensityGroup .csp-radio-input').forEach(el => {
+    el.classList.toggle('is-selected', el.dataset.density === 'comfort');
+  });
+  document.getElementById('colSettingsBackdrop').classList.add('is-open');
+  document.getElementById('colSettingsPanel').classList.add('is-open');
+}
+function closeColSettings() {
+  document.getElementById('colSettingsBackdrop').classList.remove('is-open');
+  document.getElementById('colSettingsPanel').classList.remove('is-open');
+}
+function _renderCspColList() {
+  const list = document.getElementById('cspColList');
+  if (!list) return;
+  list.innerHTML = _cspState.map((col, i) => `
+    <div class="csp-col-row${col.checked ? ' is-checked' : ''}${col.locked ? ' is-locked' : ''}" onclick="toggleCspCol(${i})">
+      <div class="csp-checkbox${col.checked ? ' is-checked' : ''}">
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="csp-col-label">${col.label}${col.locked ? ' <span style="font-size:11px;opacity:.5">(locked)</span>' : ''}</span>
+      ${!col.locked ? `<div class="csp-drag-handle" onclick="event.stopPropagation()"><span></span><span></span><span></span><span></span><span></span><span></span></div>` : ''}
+    </div>`).join('');
+}
+function toggleCspCol(idx) {
+  const col = _cspState[idx];
+  if (!col || col.locked) return;
+  col.checked = !col.checked;
+  _renderCspColList();
+}
+function selectCspDensity(density) {
+  document.querySelectorAll('#cspDensityGroup .csp-radio-input').forEach(el => {
+    el.classList.toggle('is-selected', el.dataset.density === density);
+  });
+}
+function toggleCspAccordion(triggerEl) {
+  triggerEl.classList.toggle('is-collapsed');
+  const body = triggerEl.nextElementSibling;
+  if (body) body.classList.toggle('is-hidden');
+}
+function resetCspColumns() {
+  const defaults = CSP_COLUMNS[_cspContext] || [];
+  _cspState = defaults.map(c => ({ ...c }));
+  _renderCspColList();
+}
+function resetCspAll() {
+  resetCspColumns();
+  document.querySelectorAll('#cspDensityGroup .csp-radio-input').forEach(el => {
+    el.classList.toggle('is-selected', el.dataset.density === 'comfort');
+  });
+}
+function applyCspSettings() {
+  const visible = _cspState.filter(c => c.checked).map(c => c.label);
+  closeColSettings();
+  showToast(`Settings applied — ${visible.length} column${visible.length !== 1 ? 's' : ''} visible`);
+}
+
+/* ── Select Filters Panel ──────────────────────────────────────── */
+const SF_CATEGORIES = [
+  'Employee Attributes',
+  'Tenure & Experience',
+  'Year end review 2026 Attributes',
+  'Potential Rating',
+  'Performance Rating',
+  'Criticality Of Talent',
+  'Attrition Risk',
+  'Engagement Level',
+  'Impact Of Loss',
+];
+
+function openSelectFilters() {
+  // Build accordion list
+  const list = document.getElementById('sfList');
+  list.innerHTML = SF_CATEGORIES.map((cat, i) => `
+    <div class="sf-accordion-item" id="sfItem-${i}" onclick="toggleSfAccordion(${i})">
+      <span class="sf-accordion-label">${cat}</span>
+      <svg class="sf-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="sf-accordion-body" id="sfBody-${i}">No filters available in this preview</div>
+  `).join('');
+  document.getElementById('sfPanel').classList.add('is-open');
+}
+function closeSelectFilters() {
+  document.getElementById('sfPanel').classList.remove('is-open');
+}
+function applySelectFilters() {
+  closeSelectFilters();
+  showToast('Filters applied');
+}
+function toggleSfAccordion(i) {
+  const item = document.getElementById(`sfItem-${i}`);
+  item.classList.toggle('is-open');
+}
+
+function toggleAddEmpFilter() {
+  openSelectFilters();
+}
+
+function applyAddEmpFilters() {
+  _aepState.filterBU   = new Set(_aepState.pendingFilterBU);
+  _aepState.filterDept = new Set(_aepState.pendingFilterDept);
+  _aepState.filterDesg = new Set(_aepState.pendingFilterDesg);
+  _aepState.page = 1;
+  document.getElementById('addEmpFilterPop').classList.remove('is-open');
+  document.getElementById('addEmpFilterBtn').classList.toggle('is-active',
+    _aepState.filterBU.size > 0 || _aepState.filterDept.size > 0 || _aepState.filterDesg.size > 0);
+  _aepApplyFilters();
+}
+
+function clearAddEmpFilters() {
+  _aepState.pendingFilterBU.clear(); _aepState.pendingFilterDept.clear(); _aepState.pendingFilterDesg.clear();
+  _aepState.filterBU.clear(); _aepState.filterDept.clear(); _aepState.filterDesg.clear();
+  _buildFilterOptions();
+  _aepState.page = 1;
+  document.getElementById('addEmpFilterBtn').classList.remove('is-active');
+  _aepApplyFilters();
+}
+
+function onAddEmpSearch() {
+  _aepState.page = 1;
+  _aepApplyFilters();
+}
+
+function _aepApplyFilters() {
+  const q = document.getElementById('addEmpSearch').value.toLowerCase().trim();
+  _aepState.filtered = _aepState.pool.filter(e => {
+    if (q && !e.name.toLowerCase().includes(q) && !(e.role||'').toLowerCase().includes(q) && !(e.function||'').toLowerCase().includes(q)) return false;
+    if (_aepState.filterBU.size   > 0 && !_aepState.filterBU.has(_empBU(e)))         return false;
+    if (_aepState.filterDept.size > 0 && !_aepState.filterDept.has(e.function || e.department)) return false;
+    if (_aepState.filterDesg.size > 0 && !_aepState.filterDesg.has(e.role))           return false;
+    return true;
+  });
+  renderAddEmpTable();
+}
+
+function renderAddEmpTable() {
+  const { filtered, page, perPage, selected } = _aepState;
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const p = Math.min(page, totalPages);
+  _aepState.page = p;
+
+  const start = (p - 1) * perPage;
+  const end   = Math.min(start + perPage, total);
+  const pageRows = filtered.slice(start, end);
+
+  const tbody = document.getElementById('addEmpTableBody');
+  if (pageRows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="add-emp-empty">No employees found</td></tr>`;
+  } else {
+    tbody.innerHTML = pageRows.map(e => {
+      const isSel = selected.has(e.id);
+      const empLobbies = _aepState.lobbyMap[e.id] || [];
+      const empDbId = 'DB-' + e.id.replace('EMP-', '').padStart(5, '0');
+      const lobbyNamesAttr = empLobbies.map(n => n.replace(/"/g, '&quot;')).join('||');
+      const lobbyBadge = empLobbies.length
+        ? `<button class="emp-badge emp-badge--lobby" type="button" tabindex="-1"
+            onclick="event.stopPropagation()"
+            data-lobbies="${lobbyNamesAttr}"
+            onmouseenter="showAepTooltip(this)"
+            onmouseleave="hideAepTooltip()"
+            aria-label="${empLobbies.length} ${empLobbies.length === 1 ? 'lobby' : 'lobbies'}">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="12" height="12" rx="2"/><line x1="5" y1="7" x2="11" y2="7"/><line x1="5" y1="10" x2="9" y2="10"/>
+            </svg>
+            ${empLobbies.length}
+          </button>`
+        : '';
+      return `<tr class="add-emp-tr${isSel ? ' is-selected' : ''}" id="aetr-${e.id}" onclick="toggleAddEmpRow('${e.id}')">
+        <td class="add-emp-td" onclick="event.stopPropagation()">
+          <input type="checkbox" id="ae-chk-${e.id}" ${isSel ? 'checked' : ''}
+            style="accent-color:var(--sds-bg-neutralBlue-active)"
+            onchange="toggleAddEmpRow('${e.id}')">
+        </td>
+        <td class="add-emp-td">
+          <div class="add-emp-name-cell">
+            <div class="add-emp-av" style="background-image:url(${e.img || `https://i.pravatar.cc/40?img=1`})"></div>
+            <div class="add-emp-name-info">
+              <div class="add-emp-name-row">
+                <span class="add-emp-name-text">${e.name}</span>
+                ${lobbyBadge}
+              </div>
+              <div class="add-emp-online">${empDbId}</div>
+            </div>
+          </div>
+        </td>
+        <td class="add-emp-td">${_empBU(e)}</td>
+        <td class="add-emp-td">${e.function || e.department || '—'}</td>
+        <td class="add-emp-td">${e.role || '—'}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Update select-all state
+  const allOnPageSelected = pageRows.length > 0 && pageRows.every(e => selected.has(e.id));
+  const someOnPageSelected = pageRows.some(e => selected.has(e.id));
+  const selAll = document.getElementById('addEmpSelectAll');
+  selAll.checked = allOnPageSelected;
+  selAll.indeterminate = someOnPageSelected && !allOnPageSelected;
+
+  // Page info
+  document.getElementById('addEmpPageInfo').textContent =
+    total === 0 ? '0 records' : `${start + 1}–${end} of ${total} records`;
+
+  // Pagination
+  _renderAddEmpPagination(p, totalPages);
+
+  // Footer state
+  _updateAddEmpFooter(total);
+}
+
+function _renderAddEmpPagination(current, total) {
+  const nav = document.getElementById('addEmpPagination');
+  if (total <= 1) { nav.innerHTML = ''; return; }
+
+  // Build page numbers with ellipsis
+  const pages = [];
+  const range = new Set();
+  range.add(1); range.add(total);
+  for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) range.add(i);
+  const sorted = [...range].sort((a,b) => a-b);
+
+  let html = `<button class="add-emp-pg-btn" onclick="goAddEmpPage(${current-1})" ${current===1?'disabled':''}>‹</button>`;
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i-1] > 1) html += `<span class="add-emp-pg-btn" style="cursor:default">…</span>`;
+    html += `<button class="add-emp-pg-btn${p===current?' is-current':''}" onclick="goAddEmpPage(${p})">${p}</button>`;
+  });
+  html += `<button class="add-emp-pg-btn" onclick="goAddEmpPage(${current+1})" ${current===total?'disabled':''}>›</button>`;
+  nav.innerHTML = html;
+}
+
+function goAddEmpPage(p) {
+  _aepState.page = p;
+  renderAddEmpTable();
+  document.getElementById('addEmpTableWrap').scrollTop = 0;
+}
+
+function onAddEmpPerPageChange() {
+  _aepState.perPage = parseInt(document.getElementById('addEmpPerPage').value) || 10;
+  _aepState.page = 1;
+  renderAddEmpTable();
+}
+
+function toggleAddEmpRow(id) {
+  if (_aepState.selected.has(id)) _aepState.selected.delete(id);
+  else _aepState.selected.add(id);
+  // Update just this row without full re-render
+  const tr = document.getElementById(`aetr-${id}`);
+  const chk = document.getElementById(`ae-chk-${id}`);
+  const isSel = _aepState.selected.has(id);
+  if (tr) tr.classList.toggle('is-selected', isSel);
+  if (chk) chk.checked = isSel;
+  // Update select-all state
+  const { filtered, page, perPage } = _aepState;
+  const start = (page - 1) * perPage;
+  const pageRows = filtered.slice(start, start + perPage);
+  const allSel = pageRows.length > 0 && pageRows.every(e => _aepState.selected.has(e.id));
+  const someSel = pageRows.some(e => _aepState.selected.has(e.id));
+  const selAll = document.getElementById('addEmpSelectAll');
+  selAll.checked = allSel;
+  selAll.indeterminate = someSel && !allSel;
+  _updateAddEmpFooter(filtered.length);
+}
+
+function onAddEmpSelectAll(checked) {
+  const { filtered, page, perPage } = _aepState;
+  const start = (page - 1) * perPage;
+  const pageRows = filtered.slice(start, start + perPage);
+  pageRows.forEach(e => {
+    if (checked) _aepState.selected.add(e.id);
+    else _aepState.selected.delete(e.id);
+    const tr = document.getElementById(`aetr-${e.id}`);
+    const chk = document.getElementById(`ae-chk-${e.id}`);
+    if (tr) tr.classList.toggle('is-selected', checked);
+    if (chk) chk.checked = checked;
+  });
+  _updateAddEmpFooter(filtered.length);
+}
+
+function _updateAddEmpFooter(total) {
+  const n = _aepState.selected.size;
+  const bulkBar = document.getElementById('addEmpBulkBar');
+  const defaultFooter = document.getElementById('addEmpFooterDefault');
+  if (n > 0) {
+    bulkBar.classList.add('is-visible');
+    defaultFooter.style.display = 'none';
+    document.getElementById('addEmpBulkCount').textContent = `${n}/${total} Records Selected`;
+  } else {
+    bulkBar.classList.remove('is-visible');
+    defaultFooter.style.display = '';
+  }
+}
+
+function confirmAddEmployees() {
+  _clState.selectedEmployees = [..._aepState.selected];
+  _cletState.checkedRows.clear();
+  closeAddEmpPanel();
+  renderClEmpTable();
+  _updateClEmpBulkBar();
+  validateCreateLobby();
+}
+
+// Close filter popover on outside click
+document.addEventListener('click', e => {
+  const pop = document.getElementById('addEmpFilterPop');
+  const wrap = document.querySelector('.add-emp-filter-wrap');
+  if (pop && wrap && !wrap.contains(e.target)) {
+    pop.classList.remove('is-open');
+  }
+});
+
+/* ── Employee-table search: collapsed icon ⇄ expanded input ──── */
+function expandClEmpSearch() {
+  const btn = document.getElementById('clEmpSearchBtn');
+  const field = document.getElementById('clEmpSearchField');
+  if (btn) btn.hidden = true;
+  if (field) field.hidden = false;
+  const inp = document.getElementById('clEmpSearch');
+  if (inp) inp.focus();
+}
+function collapseClEmpSearchIfEmpty() {
+  const inp = document.getElementById('clEmpSearch');
+  if (inp && inp.value.trim() !== '') return;   // stay open while a query is active
+  const btn = document.getElementById('clEmpSearchBtn');
+  const field = document.getElementById('clEmpSearchField');
+  if (field) field.hidden = true;
+  if (btn) btn.hidden = false;
+}
+
+/* ── Filled employee table (cl-main) ─────────────────────────── */
+const _cletState = { page: 1, perPage: 10, checkedRows: new Set() };
+
+function renderClEmpTable() {
+  const empty    = document.getElementById('clEmptyState');
+  const tableWrap = document.getElementById('clEmpTableWrap');
+  const main     = document.getElementById('clMain');
+
+  if (_clState.selectedEmployees.length === 0) {
+    empty.style.display = '';
+    tableWrap.style.display = 'none';
+    main.classList.remove('has-employees');
+    return;
+  }
+
+  empty.style.display = 'none';
+  tableWrap.style.display = '';
+  main.classList.add('has-employees');
+
+  const all = ORG.employeesForCycle(CYCLE_ID);
+  const pool = all;
+
+  // Search filter
+  const q = (document.getElementById('clEmpSearch')?.value || '').toLowerCase().trim();
+  const filtered = _clState.selectedEmployees
+    .map(id => pool.find(e => e.id === id))
+    .filter(e => e && (!q || e.name.toLowerCase().includes(q) || (e.role||'').toLowerCase().includes(q)));
+
+  const total = filtered.length;
+  const perPage = _cletState.perPage;
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  _cletState.page = Math.min(_cletState.page, totalPages);
+  const start = (_cletState.page - 1) * perPage;
+  const pageRows = filtered.slice(start, start + perPage);
+
+  document.getElementById('clEmpTableBody').innerHTML = pageRows.map(emp => {
+    const isChk = _cletState.checkedRows.has(emp.id);
+    return `
+    <tr class="cl-emp-tr${isChk ? ' is-checked' : ''}" id="clet-${emp.id}">
+      <td class="cl-emp-td">
+        <input type="checkbox" style="accent-color:var(--sds-bg-neutralBlue-active)"
+          id="clet-chk-${emp.id}" ${isChk ? 'checked' : ''} onchange="toggleClEmpRow('${emp.id}')">
+      </td>
+      <td class="cl-emp-td">
+        <div class="cl-emp-name-cell">
+          <div class="cl-emp-av" style="background-image:url(${emp.img || 'https://i.pravatar.cc/40?img=1'})"></div>
+          <div class="cl-emp-name-info">
+            <div class="cl-emp-name-text">${emp.name}</div>
+            <div class="cl-emp-online">${'DB-' + emp.id.replace('EMP-', '').padStart(5, '0')}</div>
+          </div>
+        </div>
+      </td>
+      <td class="cl-emp-td">${_empBU(emp)}</td>
+      <td class="cl-emp-td">${emp.function || emp.department || '—'}</td>
+      <td class="cl-emp-td">${emp.role || '—'}</td>
+      <td class="cl-emp-td" style="text-align:center;padding:0">
+        <button class="cl-emp-action-btn" onclick="removeClEmpRow('${emp.id}')" title="Remove employee" aria-label="Remove ${emp.name}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Page info
+  document.getElementById('clEmpPageInfo').textContent =
+    total === 0 ? '0 records' : `${start + 1}–${Math.min(start + perPage, total)} of ${total} records`;
+
+  // Pagination
+  _renderClEmpPagination(_cletState.page, totalPages);
+}
+
+function _renderClEmpPagination(current, total) {
+  const nav = document.getElementById('clEmpPagination');
+  if (!nav) return;
+  if (total <= 1) { nav.innerHTML = ''; return; }
+  const range = new Set([1, total]);
+  for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) range.add(i);
+  const sorted = [...range].sort((a, b) => a - b);
+  let html = `<button class="add-emp-pg-btn" onclick="goClEmpPage(${current-1})" ${current===1?'disabled':''}>‹</button>`;
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i-1] > 1) html += `<span class="add-emp-pg-btn" style="cursor:default">…</span>`;
+    html += `<button class="add-emp-pg-btn${p===current?' is-current':''}" onclick="goClEmpPage(${p})">${p}</button>`;
+  });
+  html += `<button class="add-emp-pg-btn" onclick="goClEmpPage(${current+1})" ${current===total?'disabled':''}>›</button>`;
+  nav.innerHTML = html;
+}
+
+function goClEmpPage(p) { _cletState.page = p; renderClEmpTable(); }
+
+function onClEmpPerPageChange() {
+  _cletState.perPage = parseInt(document.getElementById('clEmpPerPage').value) || 10;
+  _cletState.page = 1;
+  renderClEmpTable();
+}
+
+function toggleClEmpRow(id) {
+  if (_cletState.checkedRows.has(id)) _cletState.checkedRows.delete(id);
+  else _cletState.checkedRows.add(id);
+  _updateClEmpBulkBar();
+  // Update row class without full re-render
+  const row = document.getElementById(`clet-${id}`);
+  if (row) row.classList.toggle('is-checked', _cletState.checkedRows.has(id));
+  // Sync select-all checkbox
+  const allIds = [...document.querySelectorAll('#clEmpTableBody input[type=checkbox]')].map(cb => cb.id.replace('clet-chk-',''));
+  const allChecked = allIds.length > 0 && allIds.every(i => _cletState.checkedRows.has(i));
+  const saCb = document.getElementById('clEmpSelectAll');
+  if (saCb) { saCb.checked = allChecked; saCb.indeterminate = !allChecked && _cletState.checkedRows.size > 0; }
+}
+
+function onClEmpSelectAll(checked) {
+  document.querySelectorAll('#clEmpTableBody input[type=checkbox]').forEach(cb => {
+    const id = cb.id.replace('clet-chk-', '');
+    cb.checked = checked;
+    if (checked) _cletState.checkedRows.add(id);
+    else _cletState.checkedRows.delete(id);
+    const row = document.getElementById(`clet-${id}`);
+    if (row) row.classList.toggle('is-checked', checked);
+  });
+  _updateClEmpBulkBar();
+}
+
+function _updateClEmpBulkBar() {
+  const bar = document.getElementById('clEmpBulkBar');
+  const count = document.getElementById('clEmpBulkCount');
+  const n = _cletState.checkedRows.size;
+  if (bar) bar.classList.toggle('is-visible', n > 0);
+  if (count) count.textContent = `${n} ${n === 1 ? 'Employee' : 'Employees'} Selected`;
+}
+
+function removeClEmpRow(id) {
+  _clState.selectedEmployees = _clState.selectedEmployees.filter(e => e !== id);
+  _cletState.checkedRows.delete(id);
+  renderClEmpTable();
+  _updateClEmpBulkBar();
+  validateCreateLobby();
+}
+
+function bulkRemoveClEmp() {
+  const toRemove = new Set(_cletState.checkedRows);
+  _clState.selectedEmployees = _clState.selectedEmployees.filter(id => !toRemove.has(id));
+  _cletState.checkedRows.clear();
+  renderClEmpTable();
+  _updateClEmpBulkBar();
+  validateCreateLobby();
+}
+
+/* Form validation */
+function validateCreateLobby() {
+  const name = document.getElementById('clLobbyName').value.trim();
+  const hasName = name.length > 0;
+  const hasOwner = _clState.selectedOwners.length > 0;
+  const hasEmp = _clState.selectedEmployees.length > 0;
+  document.getElementById('clCreateBtn').disabled = !(hasName && hasOwner && hasEmp);
+}
+
+function validateCreateLobbyBlur() {
+  const name = document.getElementById('clLobbyName').value.trim();
+  const err = document.getElementById('clNameError');
+  const input = document.getElementById('clLobbyName');
+  if (!name) {
+    err.classList.add('is-visible');
+    input.classList.add('is-error');
+  } else {
+    err.classList.remove('is-visible');
+    input.classList.remove('is-error');
+  }
+}
+
+function submitCreateLobby() {
+  const name = document.getElementById('clLobbyName').value.trim();
+  if (!name || _clState.selectedOwners.length === 0 || _clState.selectedEmployees.length === 0) return;
+
+  if (EDIT_MODE && EDIT_LOBBY) {
+    // Update path — mutate the existing lobby in-place + reconcile enrollments
+    EDIT_LOBBY.name = name;
+    const newOwner = ORG_DATA.hrbps.find(h => h.id === _clState.selectedOwners[0]) || EDIT_LOBBY.moderator;
+    EDIT_LOBBY.moderator = newOwner;
+    // Reconcile enrollments: every selected emp gets lobbyId; existing members not in selection get unassigned
+    const selected = new Set(_clState.selectedEmployees);
+    const cycleEnrollments = (ORG_DATA.enrollments || []).filter(en => en.cycleId === CYCLE_ID);
+    cycleEnrollments.forEach(en => {
+      if (selected.has(en.employeeId)) {
+        en.lobbyId = EDIT_LOBBY.id;
+      } else if (en.lobbyId === EDIT_LOBBY.id) {
+        en.lobbyId = null; // removed from this lobby
+      }
+    });
+    sessionStorage.setItem('pendingToast', JSON.stringify({
+      msg: `Lobby "${name}" updated`,
+      variant: 'success',
+      tab: 'lobbies'
+    }));
+    window.location.href = 'calibration-landing_Preview.html?cycleId=' + CYCLE_ID + '&tab=lobbies';
+    return;
+  }
+
+  // Create path (default)
+  const lobby = ORG.createLobby({
+    cycleId: CYCLE_ID,
+    name,
+    ownerIds: _clState.selectedOwners,
+    employeeIds: _clState.selectedEmployees,
+    sessionDate: null
+  });
+  /* Created from a saved view → mark it auto-maintained and record the rule ON the lobby,
+     so the listing shows the sync badge with the view's own filters (a page-local map
+     wouldn't survive this navigation). Matches what the bulk in-panel path stamps. */
+  if (_viewSrc) {
+    const lob = ORG_DATA.lobbies[lobby.id];
+    if (lob) {
+      lob.autoCreated = true;
+      lob._criteriaNode = _viewSrc.nodeId || ('view-' + _viewSrc.viewId);
+      const DIMS = (window.CohortStore && CohortStore.DIMS) || [];
+      const parts = DIMS.map(d => {
+        const vals = (_viewSrc.criteria && _viewSrc.criteria[d.key]) || [];
+        if (!vals.length) return null;
+        return d.label + ': ' + vals.map(v => (d.display ? d.display(v) : v)).join(', ');
+      }).filter(Boolean);
+      lob.autoMeta = { type: 'saved view', criteria: parts.join('; ') || _viewSrc.name };
+    }
+  }
+  sessionStorage.setItem('pendingToast', JSON.stringify({
+    msg: _viewSrc
+      ? `Lobby "${name}" created from “${_viewSrc.name}” — it will stay in sync with the view's filters`
+      : `Lobby "${name}" created with ${_clState.selectedEmployees.length} employees`,
+    variant: 'success',
+    tab: 'lobbies'
+  }));
+  window.location.href = 'calibration-landing_Preview.html?cycleId=' + CYCLE_ID + '&tab=lobbies';
+}
+
+/* ── Ideal Distribution (sidebar accordion) ───────────────────────────
+   Defaults to the calibration-process curve (flat 20% per marker, matching the
+   process-level config). "Same as calibration process" keeps the rows locked;
+   unchecking lets the lobby owner override each Ideal %. UI-only for the demo —
+   not persisted back to org-data. */
+/* Ideal Distribution — per-field normalization settings.
+   Each rating field is assigned a normalization setting that defines its ideal
+   distribution curve. "Same as calibration process" ON = inherit the process
+   setting (dropdown disabled); OFF = override per field. The eye icon opens a
+   read-only distribution popover. UI-only for the demo — not persisted. */
+const IDEAL_RATING_FIELDS = [
+  { key: 'competency', label: 'Competency Overall' },
+  { key: 'skill',      label: 'Skill Overall' },
+  { key: 'potential',  label: 'Potential Overall' },
+  { key: 'promotion',  label: 'Promotion Overall' },
+];
+// Scale scaffold shared by every setting (marker / marks / min / max)
+const NORM_SCALE_ROWS = [
+  { marker: 0, marks: 0, min: '0.000', max: '1.000' },
+  { marker: 1, marks: 1, min: '1.010', max: '2.000' },
+  { marker: 2, marks: 2, min: '2.010', max: '3.000' },
+  { marker: 3, marks: 3, min: '3.010', max: '4.000' },
+  { marker: 4, marks: 4, min: '4.010', max: '5.000' },
+];
+// Normalization settings defined in the system (each = an ideal% + delta% curve)
+const NORMALIZATION_SETTINGS = {
+  opt1: { label: 'Option 1', ideal: [10, 20, 40, 20, 10], delta: [5, 5, 5, 5, 5] },
+  opt2: { label: 'Option 2', ideal: [20, 20, 20, 20, 20], delta: [5, 5, 5, 5, 5] },
+  opt3: { label: 'Option 3', ideal: [5, 15, 30, 30, 20], delta: [5, 5, 5, 5, 5] },
+};
+const NORM_ORDER = ['opt1', 'opt2', 'opt3'];
+// Setting applied at the calibration-process level (inherited default per field)
+const IDEAL_PROCESS_NORM = { competency: 'opt2', skill: 'opt2', potential: 'opt2', promotion: 'opt2' };
+let _idealSameAsProcess = true;
+let _fieldNorm = Object.assign({}, IDEAL_PROCESS_NORM);
+
+const _EYE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const _CARET_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+const _CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+/* Label for one normalisation option. The setting inherited from the calibration process
+   (IDEAL_PROCESS_NORM) is tagged "(default)" so it stays identifiable once the lobby
+   overrides it — otherwise nothing on this card says which option the process set. */
+function _normOptLabel(key, field) {
+  const label = NORMALIZATION_SETTINGS[key].label;
+  return key === IDEAL_PROCESS_NORM[field]
+    ? `${label} <span class="cl-norm-default-tag">(default)</span>`
+    : label;
+}
+
+function renderNormCards() {
+  const wrap = document.getElementById('idealNormList');
+  if (!wrap) return;
+  wrap.innerHTML = IDEAL_RATING_FIELDS.map(f => {
+    const sel = _fieldNorm[f.key] || IDEAL_PROCESS_NORM[f.key];
+    const items = NORM_ORDER.map(k =>
+      `<div class="cl-norm-menu-item ${k === sel ? 'is-selected' : ''}" role="option" aria-selected="${k === sel}" onclick="selectNorm('${f.key}','${k}',event)">
+        <span class="cl-norm-menu-item-label">${_normOptLabel(k, f.key)}</span>
+        <span class="cl-norm-menu-check">${_CHECK_SVG}</span>
+      </div>`
+    ).join('');
+    return `<div class="cl-norm-card">
+      <div class="cl-norm-card-title">${f.label}</div>
+      <div class="cl-norm-head">
+        <span class="cl-norm-label">Normalisation setting</span>
+        <button type="button" class="cl-norm-eye" data-field="${f.key}" aria-label="View ${f.label} distribution"
+          onmouseenter="showNormDist(this)" onmouseleave="hideNormDist()" onfocus="showNormDist(this)" onblur="hideNormDist()">${_EYE_SVG}</button>
+      </div>
+      <div class="cl-norm-select-wrap">
+        <button type="button" class="cl-norm-trigger" data-field="${f.key}" aria-haspopup="listbox" aria-expanded="false"
+          ${_idealSameAsProcess ? 'disabled' : ''} onclick="toggleNormMenu('${f.key}',event)">
+          <span class="cl-norm-trigger-val">${_normOptLabel(sel, f.key)}</span>
+          <span class="cl-norm-trigger-caret">${_CARET_SVG}</span>
+        </button>
+        <div class="cl-norm-menu" id="normMenu-${f.key}" role="listbox" hidden>${items}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleNormMenu(field, e) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById('normMenu-' + field);
+  const trig = document.querySelector('.cl-norm-trigger[data-field="' + field + '"]');
+  if (!menu || !trig || trig.disabled) return;
+  const willOpen = menu.hasAttribute('hidden');
+  closeAllNormMenus();
+  if (!willOpen) return;
+  menu.removeAttribute('hidden');
+  trig.classList.add('is-open');
+  trig.setAttribute('aria-expanded', 'true');
+  // Flip up if the menu would spill past the viewport/sidebar bottom
+  menu.classList.remove('open-up');
+  const tr = trig.getBoundingClientRect();
+  const mh = menu.getBoundingClientRect().height;
+  if (tr.bottom + mh + 8 > window.innerHeight) menu.classList.add('open-up');
+}
+
+function closeAllNormMenus() {
+  document.querySelectorAll('.cl-norm-menu').forEach(m => m.setAttribute('hidden', ''));
+  document.querySelectorAll('.cl-norm-trigger').forEach(t => { t.classList.remove('is-open'); t.setAttribute('aria-expanded', 'false'); });
+}
+
+function selectNorm(field, key, e) {
+  if (e) e.stopPropagation();
+  _fieldNorm[field] = key;
+  closeAllNormMenus();
+  renderNormCards();
+}
+
+// Close any open normalization menu on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.cl-norm-select-wrap')) closeAllNormMenus();
+});
+
+// Add-Employees split-button menu (chevron → Import Employees).
+// Generic: works for every .cl-split-btn on the page (empty-state + toolbar).
+function toggleAddEmpMenu(e) {
+  if (e) e.stopPropagation();
+  const toggle = e.target.closest('.cl-split-btn__toggle');
+  const split = toggle && toggle.closest('.cl-split-btn');
+  const menu = split && split.querySelector('.cl-split-menu');
+  if (!toggle || !menu) return;
+  const willOpen = menu.hasAttribute('hidden');
+  closeAllAddEmpMenus();
+  if (willOpen) {
+    menu.removeAttribute('hidden');
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+}
+function closeAllAddEmpMenus() {
+  document.querySelectorAll('.cl-split-menu').forEach(m => m.setAttribute('hidden', ''));
+  document.querySelectorAll('.cl-split-btn__toggle').forEach(t => t.setAttribute('aria-expanded', 'false'));
+}
+/* Import Employees is EDIT-ONLY. On the create flow the lobby doesn't exist yet, so the
+   Import Center can't be linked to it — the warning modal even had to explain that the lobby
+   would be created behind the user's back. Removed from create entirely; unchanged in edit,
+   where the lobby already exists and an import can be attached to it. */
+function _hideImportOption() {
+  ['addEmpSplit', 'addEmpSplit2'].forEach(id => {
+    const split = document.getElementById(id);
+    if (split) split.classList.add('is-no-split');
+  });
+}
+if (!EDIT_MODE) _hideImportOption();
+
+function importEmployees(e) {
+  if (!EDIT_MODE) return;                      // guard: unreachable on the create flow
+  if (e) e.stopPropagation();
+  closeAllAddEmpMenus();
+  openImportWarnModal();
+}
+function openImportWarnModal() {
+  const modal = document.getElementById('importWarnModal');
+  const bd = document.getElementById('importWarnBackdrop');
+  if (!modal || !bd) return;
+  bd.classList.add('is-open');
+  modal.classList.add('is-open');
+}
+function closeImportWarnModal() {
+  const modal = document.getElementById('importWarnModal');
+  const bd = document.getElementById('importWarnBackdrop');
+  if (modal) modal.classList.remove('is-open');
+  if (bd) bd.classList.remove('is-open');
+}
+function goToImportCenter() {
+  // Visual-only per spec — the Import Center flow is not wired up in this prototype.
+  closeImportWarnModal();
+  showToast('Opening Import Center…');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.cl-split-btn')) closeAllAddEmpMenus();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeAllAddEmpMenus(); closeImportWarnModal(); }
+});
+
+function toggleIdealDist() {
+  const trig = document.getElementById('idealDistTrigger');
+  const body = document.getElementById('idealDistBody');
+  if (!trig || !body) return;
+  const collapsed = trig.classList.toggle('is-collapsed');
+  body.classList.toggle('is-hidden', collapsed);
+  trig.setAttribute('aria-expanded', String(!collapsed));
+}
+
+/* ── Mandatory comments (sidebar accordion) ────────────────────────────
+   One row per calibration parameter: requiring a comment whenever that parameter's
+   rating is changed in the lobby. Defaults to ON for every parameter — the audit
+   trail is the point, so opting out is the deliberate act. Same parameter list as
+   Ideal Distribution (IDEAL_RATING_FIELDS), and UI-only for the demo like its
+   neighbour — not persisted back to org-data. */
+let _mandComments = IDEAL_RATING_FIELDS.reduce((acc, f) => { acc[f.key] = true; return acc; }, {});
+
+function toggleMandComments() {
+  const trig = document.getElementById('mandCommentsTrigger');
+  const body = document.getElementById('mandCommentsBody');
+  if (!trig || !body) return;
+  const collapsed = trig.classList.toggle('is-collapsed');
+  body.classList.toggle('is-hidden', collapsed);
+  trig.setAttribute('aria-expanded', String(!collapsed));
+}
+
+function renderMandCommentCards() {
+  const wrap = document.getElementById('mandCommentsList');
+  if (!wrap) return;
+  wrap.innerHTML = IDEAL_RATING_FIELDS.map(f => {
+    const on = !!_mandComments[f.key];
+    return `<div class="cl-norm-card">
+      <div class="cl-norm-card-title">${f.label}</div>
+      <label class="cl-idl-check cl-mc-check" onclick="toggleMandComment('${f.key}',event)">
+        <span class="csp-checkbox${on ? ' is-checked' : ''}" role="checkbox" aria-checked="${on}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span class="cl-idl-check-label">Make comments mandatory on change</span>
+      </label>
+    </div>`;
+  }).join('');
+}
+
+function toggleMandComment(key, e) {
+  if (e) e.preventDefault();
+  _mandComments[key] = !_mandComments[key];
+  renderMandCommentCards();
+}
+
+function toggleIdealSameAsProcess(e) {
+  if (e) e.preventDefault();
+  _idealSameAsProcess = !_idealSameAsProcess;
+  const chk = document.getElementById('idealSameChk');
+  if (chk) {
+    chk.classList.toggle('is-checked', _idealSameAsProcess);
+    chk.setAttribute('aria-checked', String(_idealSameAsProcess));
+  }
+  // Re-checking resets every field back to the process-level setting
+  if (_idealSameAsProcess) _fieldNorm = Object.assign({}, IDEAL_PROCESS_NORM);
+  renderNormCards();
+}
+
+// Read-only distribution popover (fixed portal — prefers opening right, into canvas)
+function showNormDist(el) {
+  const pop = document.getElementById('normDistPop');
+  if (!pop || !el) return;
+  const field = el.dataset.field;
+  const fieldDef = IDEAL_RATING_FIELDS.find(f => f.key === field);
+  const settingKey = _fieldNorm[field] || IDEAL_PROCESS_NORM[field];
+  const setting = NORMALIZATION_SETTINGS[settingKey];
+  if (!setting) return;
+  const titleEl = document.getElementById('normDistPopTitle');
+  if (titleEl) titleEl.textContent = (fieldDef ? fieldDef.label + ' · ' : '') + setting.label;
+  const rowsEl = document.getElementById('normDistPopRows');
+  if (rowsEl) rowsEl.innerHTML = NORM_SCALE_ROWS.map((r, i) =>
+    `<tr><td>${r.marker}</td><td>${r.marks}</td><td>${r.min}</td><td>${r.max}</td><td>${setting.ideal[i]}</td><td>${setting.delta[i]}</td></tr>`
+  ).join('');
+  // Measure hidden, then place
+  pop.style.visibility = 'hidden'; pop.style.opacity = '0';
+  pop.classList.add('is-open');
+  const pw = pop.offsetWidth || 340, ph = pop.offsetHeight || 220;
+  const r = el.getBoundingClientRect();
+  const gap = 10, margin = 8;
+  let left = r.right + gap;                                  // open to the right (into canvas)
+  if (left + pw > window.innerWidth - margin) left = r.left - gap - pw;  // else flip to left
+  if (left < margin) left = margin;
+  let top = r.top + r.height / 2 - ph / 2;                   // vertically centre on the eye
+  if (top < margin) top = margin;
+  if (top + ph > window.innerHeight - margin) top = window.innerHeight - ph - margin;
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+  pop.style.visibility = ''; pop.style.opacity = '';
+  pop.setAttribute('aria-hidden', 'false');
+}
+function hideNormDist() {
+  const pop = document.getElementById('normDistPop');
+  if (!pop) return;
+  pop.classList.remove('is-open');
+  pop.setAttribute('aria-hidden', 'true');
+}
+
+renderNormCards();
+renderMandCommentCards();
+
+/* ── SDS Toast ─────────────────────────────────────────────────────── */
+const _TOAST_ICONS = {
+  default: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="7.2" y="7" width="1.6" height="5.5" rx=".8" fill="currentColor"/><circle cx="8" cy="4.6" r="1" fill="currentColor"/></svg>`,
+  success: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4.2 8.4l2.6 2.6L12 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  error: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`
+};
+
+function showToast(message, variant) {
+  const container = document.getElementById('toastContainer');
+  const v = (variant === 'success' || variant === 'error') ? variant : 'default';
+  const toast = document.createElement('div');
+  toast.className = `sds-toast${v !== 'default' ? ' sds-toast--' + v : ''}`;
+  toast.innerHTML =
+    `<span class="sds-toast__icon">${_TOAST_ICONS[v]}</span>` +
+    `<span class="sds-toast__msg">${message}</span>` +
+    `<button class="sds-toast__close" aria-label="Dismiss" onclick="this.closest('.sds-toast').remove()">` +
+      `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>` +
+    `</button>`;
+  container.appendChild(toast);
+  // auto-dismiss after 2 s with slide-out
+  setTimeout(() => {
+    toast.classList.add('is-exiting');
+    setTimeout(() => toast.remove(), 230);
+  }, 2000);
+}
+
+/* ── Page load initialisation ───────────────────────────────────── */
+// Edit-mode prefill — load existing lobby into the form
+if (EDIT_MODE && EDIT_LOBBY) {
+  document.getElementById('clLobbyName').value = EDIT_LOBBY.name || '';
+  if (EDIT_LOBBY.moderator && EDIT_LOBBY.moderator.id) {
+    _clState.selectedOwners = [EDIT_LOBBY.moderator.id];
+  }
+  _clState.selectedEmployees = ORG.employeesForLobby(EDIT_LOBBY.id).map(e => e.id);
+}
+
+/* Merge-mode prefill — arrived here from the lobby listing's "Merge" bulk action.
+   Pre-add every employee across the selected lobbies (deduped) so the HRBP can
+   rename / reassign owner+moderator and create one combined lobby.
+   Selection comes via sessionStorage (the preview server strips query params);
+   the URL param is kept as a fallback for real deployments. */
+let _mergeIds = (_params.get('mergeLobbies') || '').split(',').filter(id => id && ORG_DATA.lobbies[id]);
+if (!_mergeIds.length) {
+  try {
+    const _rawMerge = sessionStorage.getItem('mergeLobbies');
+    if (_rawMerge) {
+      sessionStorage.removeItem('mergeLobbies');
+      const _mp = JSON.parse(_rawMerge);
+      _mergeIds = (_mp && _mp.ids || []).filter(id => ORG_DATA.lobbies[id]);
+    }
+  } catch (_) {}
+}
+if (!EDIT_MODE && _mergeIds.length) {
+  const seen = new Set();
+  _mergeIds.forEach(id => ORG.employeesForLobby(id).forEach(e => { if (!seen.has(e.id)) seen.add(e.id); }));
+  _clState.selectedEmployees = [...seen];
+  const first = ORG_DATA.lobbies[_mergeIds[0]];
+  if (first && first.moderator && first.moderator.id) _clState.selectedOwners = [first.moderator.id];
+  const nameEl = document.getElementById('clLobbyName');
+  if (nameEl && !nameEl.value) nameEl.value = 'Merged Calibration Lobby';
+  setTimeout(() => showToast(`${seen.size} employees from ${_mergeIds.length} lobbies added — review and create`, 'success'), 200);
+}
+/* ── Saved-view handoff ("Use filters" in Bulk Create Lobbies) ────────────────
+   Arrives with the view's filters, so the lobby is auto-maintained: name + owner prefilled,
+   the matching employees pre-added (so the count is visible), and the filters shown read-only
+   above the form. sessionStorage carries it because the preview server strips query params —
+   same pattern as mergeLobbies / newLobbyEmps. */
+let _viewSrc = null;
+if (!EDIT_MODE && !_mergeIds.length) {
+  try {
+    const _rawView = sessionStorage.getItem('newLobbyFromView');
+    if (_rawView) {
+      sessionStorage.removeItem('newLobbyFromView');
+      const _vp = JSON.parse(_rawView);
+      if (_vp && _vp.criteria) _viewSrc = _vp;
+    }
+  } catch (_) {}
+}
+function _applyViewHandoff() {
+  if (!_viewSrc) return;
+  const DIMS = (window.CohortStore && CohortStore.DIMS) || [];
+  // Matching employees are pre-added so the main pane shows who's in scope right away.
+  const pool = ORG.employeesForCycle(CYCLE_ID);
+  const matched = (window.CohortStore && CohortStore.getCohortEmployees)
+    ? CohortStore.getCohortEmployees(pool, _viewSrc.criteria) : [];
+  _clState.selectedEmployees = matched.map(e => e.id);
+  const nameEl = document.getElementById('clLobbyName');
+  if (nameEl && !nameEl.value) nameEl.value = _viewSrc.name || 'Saved view lobby';
+  if (!_clState.selectedOwners.length && ORG_DATA.hrbps[0]) _clState.selectedOwners = [ORG_DATA.hrbps[0].id];
+
+  const box = document.getElementById('clViewSource');
+  const nm = document.getElementById('clViewName');
+  const chips = document.getElementById('clViewChips');
+  if (nm) nm.textContent = _viewSrc.name || 'this view';
+  if (chips) {
+    chips.innerHTML = DIMS.map(d => {
+      const vals = (_viewSrc.criteria && _viewSrc.criteria[d.key]) || [];
+      if (!vals.length) return '';
+      const disp = vals.map(v => (d.display ? d.display(v) : v)).join(', ');
+      return `<span class="cl-view-chip"><strong>${d.label}</strong> ${disp}</span>`;
+    }).filter(Boolean).join('') || '<span class="cl-view-chip">No attribute filters</span>';
+  }
+  if (box) box.hidden = false;
+  setTimeout(() => showToast(`${matched.length} employee${matched.length === 1 ? '' : 's'} match “${_viewSrc.name}” — review and create`, 'success'), 200);
+}
+
+/* New-lobby prefill from "Add to lobby → Create new lobby" (employee-table bulk action).
+   Carries the selected employee IDs directly via sessionStorage (preview server strips
+   query params). Runs only when we didn't arrive via edit or merge. */
+if (!EDIT_MODE && !_mergeIds.length) {
+  try {
+    const _rawNew = sessionStorage.getItem('newLobbyEmps');
+    if (_rawNew) {
+      sessionStorage.removeItem('newLobbyEmps');
+      const _np = JSON.parse(_rawNew);
+      const _ids = ((_np && _np.empIds) || []).filter(Boolean);
+      if (_ids.length) {
+        _clState.selectedEmployees = _ids;
+        setTimeout(() => showToast(`${_ids.length} employees added — name the lobby and create`, 'success'), 200);
+      }
+    }
+  } catch (_) {}
+}
+renderPills('owners', ORG_DATA.hrbps, _clState.selectedOwners);
+renderPills('segments', SEGMENT_OPTIONS, _clState.selectedSegments);
+// Moderator + Facilitator are now permanent fields (shown up front, no "+ Add").
+_clState.extraFieldsMap.moderator = _clState.extraFieldsMap.moderator || [];
+_clState.extraFieldsMap.facilitator = _clState.extraFieldsMap.facilitator || [];
+renderPills('moderator', ORG_DATA.hrbps, _clState.extraFieldsMap.moderator);
+renderPills('facilitator', ORG_DATA.hrbps, _clState.extraFieldsMap.facilitator);
+_applyViewHandoff();   // before the table/validation render, since it seeds name + employees
+renderPills('owners', ORG_DATA.hrbps, _clState.selectedOwners);
+renderClEmpTable();
+validateCreateLobby();
+if (EDIT_MODE) {
+  // For edit, don't steal focus to the name input — the user knows what the lobby is called
+  document.getElementById('clLobbyName').blur();
+} else {
+  document.getElementById('clLobbyName').focus();
+}
+</script>
+<script src="../shared/agentic-chat.js"></script>
+<!-- Column Settings Panel -->
+<div class="col-settings-backdrop" id="colSettingsBackdrop" onclick="closeColSettings()"></div>
+<aside class="col-settings-panel" id="colSettingsPanel" aria-label="Column Settings">
+  <div class="csp-header">
+    <span class="csp-title">Settings</span>
+    <button class="ic-btn" onclick="closeColSettings()" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="csp-body">
+    <div class="csp-accordions">
+      <div class="csp-accordion">
+        <button class="csp-accordion-trigger" onclick="toggleCspAccordion(this)">
+          Display Density
+          <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="csp-accordion-body">
+          <div class="csp-radio-group" id="cspDensityGroup">
+            <label class="csp-radio-row" onclick="selectCspDensity('compact')">
+              <div class="csp-radio-input" data-density="compact"><div class="csp-radio-dot"></div></div>
+              <span class="csp-radio-label">Compact</span>
+            </label>
+            <label class="csp-radio-row" onclick="selectCspDensity('comfort')">
+              <div class="csp-radio-input is-selected" data-density="comfort"><div class="csp-radio-dot"></div></div>
+              <span class="csp-radio-label">Comfort</span>
+            </label>
+            <label class="csp-radio-row" onclick="selectCspDensity('extended')">
+              <div class="csp-radio-input" data-density="extended"><div class="csp-radio-dot"></div></div>
+              <span class="csp-radio-label">Extended</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="csp-accordion">
+        <button class="csp-accordion-trigger" onclick="toggleCspAccordion(this)">
+          Column Settings
+          <svg class="csp-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="csp-accordion-body csp-col-body">
+          <div class="csp-col-list" id="cspColList"></div>
+          <div class="csp-reset-btn">
+            <button class="sds-btn-secondary" style="font-size:12px;padding:4px 12px;height:28px" onclick="resetCspColumns()">Reset to Default</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="csp-footer">
+    <button class="sds-btn-ghost" onclick="resetCspAll()">Reset</button>
+    <div class="csp-footer-right">
+      <button class="sds-btn-secondary" onclick="closeColSettings()">Cancel</button>
+      <button class="sds-btn-primary" onclick="applyCspSettings()">Apply</button>
+    </div>
+  </div>
+</aside>
+</body>
+</html>

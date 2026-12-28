@@ -1,0 +1,28 @@
+<div class="overlay-backdrop" (click)="close.emit()" aria-hidden="true"></div>
+
+<!-- [SDS: Panel Right + Timeline — node-id=6673-138474 + 8718-11985] -->
+<aside class="audit-panel" role="dialog" aria-modal="true" aria-label="Audit log">
+  <header class="audit-panel__head">
+    <div>
+      <h2 class="audit-panel__title">Audit Log</h2>
+      <div class="audit-panel__subtitle">{{ employee.name }} · {{ employee.id }}</div>
+    </div>
+    <sds-button variant="icon" (click)="close.emit()" aria-label="Close audit log">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </sds-button>
+  </header>
+
+  <div class="audit-panel__body">
+    <div class="audit-item" *ngFor="let a of entries; trackBy: trackById">
+      <div class="audit-dot" aria-hidden="true"></div>
+      <div class="audit-content">
+        <div class="audit-action">{{ a.actionLabel }}</div>
+        <div class="audit-detail" [innerHTML]="a.details"></div>
+        <span class="audit-reason" *ngIf="a.reason">{{ a.reason }}</span>
+        <div class="audit-meta">{{ a.actor }} · {{ a.time }}</div>
+      </div>
+    </div>
+
+    <div *ngIf="!entries.length" class="audit-empty">No audit entries yet.</div>
+  </div>
+</aside>

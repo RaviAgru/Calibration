@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "talent-profile",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["/Users/raviagarwal/Documents/Claude/Darwin iterations/Talent profile/server.mjs"],
+      "port": 4178,
+      "autoPort": true
+    }
+  ]
+}

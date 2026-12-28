@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent Profile — SDS Prototype</title>
+  <link rel="stylesheet" href="styles/sds-tokens.css">
+  <link rel="stylesheet" href="styles/sds-components.css">
+  <link rel="stylesheet" href="styles/panel.css">
+  <link rel="stylesheet" href="styles/sections.css">
+</head>
+<body>
+  <main class="demo-page">
+    <header class="demo-page__header">
+      <h1 class="demo-page__title">Team Directory</h1>
+      <p class="demo-page__subtitle">Click “View profile” on any employee to open the Talent Profile panel.</p>
+    </header>
+    <div class="demo-table" id="demo-root"></div>
+  </main>
+
+  <div class="tp-overlay" id="tp-overlay"></div>
+  <aside class="tp-panel" id="tp-panel" role="dialog" aria-modal="true" aria-label="Talent Profile"></aside>
+
+  <!-- Classic scripts (work over file://). Order: icons → ui → data → sections → panel. -->
+  <script src="js/icons.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/sections/PanelHeader.js"></script>
+  <script src="js/sections/ProfileBanner.js"></script>
+  <script src="js/sections/AISection.js"></script>
+  <script src="js/sections/EmploymentDetails.js"></script>
+  <script src="js/sections/PersonalDetails.js"></script>
+  <script src="js/sections/CurrentState.js"></script>
+  <script src="js/sections/PeerInsights.js"></script>
+  <script src="js/sections/FuturePotential.js"></script>
+  <script src="js/sections/LearningOrientation.js"></script>
+  <script src="js/panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<section class="lobby-page">
+
+  <!-- [SDS: Breadcrumb — node-id=6673-116087] -->
+  <sds-breadcrumb class="lobby-page__breadcrumb">
+    <sds-breadcrumb-item routerLink="/calibration">Active Calibration Processes</sds-breadcrumb-item>
+    <sds-breadcrumb-item [routerLink]="['/calibration', cycleId]">{{ parentProcessName }}</sds-breadcrumb-item>
+    <sds-breadcrumb-item current>{{ lobbyName }}</sds-breadcrumb-item>
+  </sds-breadcrumb>
+
+  <!-- [SDS: Page Header] -->
+  <header class="lobby-page__header">
+    <div class="lobby-page__header-top">
+      <div class="lobby-page__title-row">
+        <!-- Page Header back-button: Tertiary icon button -->
+        <sds-button variant="tertiary" iconOnly (click)="backToProcess()" aria-label="Back to process">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </sds-button>
+        <h1 class="lobby-page__title">
+          {{ lobbyName }}
+          <span class="lobby-tag">LOBBY</span>
+        </h1>
+      </div>
+      <div class="lobby-page__header-actions">
+        <sds-button variant="secondary">Import</sds-button>
+        <sds-button variant="secondary">Export</sds-button>
+        <sds-button variant="primary">Mark Lobby as Complete</sds-button>
+        <!-- Page Header trailing 3-dot: Tertiary icon button -->
+        <sds-button variant="tertiary" iconOnly aria-label="More actions">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </sds-button>
+      </div>
+    </div>
+
+    <div class="lobby-page__meta">
+      <div class="meta-item">
+        <span class="meta-label">Parent Process:</span>
+        <span class="meta-value">{{ parentProcessName }}</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Moderator:</span>
+        <div class="moderator-cell">
+          <sds-avatar [imageUrl]="moderator.imageUrl" size="small"></sds-avatar>
+          <span class="meta-value">{{ moderator.name }}</span>
+        </div>
+      </div>
+      <div class="meta-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>
+        <span class="meta-label">Session:</span>
+        <span class="meta-value">{{ sessionDate }}</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Status:</span>
+        <sds-badge variant="warning">In Progress</sds-badge>
+      </div>
+    </div>
+  </header>
+
+  <div class="lobby-page__body">
+
+    <!-- [SDS: Segmented Control — node-id=6673-93780] -->
+    <sds-segmented-control class="sub-filters" [value]="activeSubFilter" aria-label="Employee filter">
+      <button *ngFor="let f of [
+        { id: 'all',          label: 'All Employees',          count: 25 },
+        { id: 'pending',      label: 'Pending Calibrations',   count: 8  },
+        { id: 'pubEvaluator', label: 'Published to Evaluator', count: 15 },
+        { id: 'pubEmployee',  label: 'Published to Employee',  count: 2  }
+      ]"
+              sds-segmented-option
+              [value]="f.id"
+              [class.is-active]="activeSubFilter === f.id"
+              (click)="setSubFilter(f.id)">
+        {{ f.label }} <span class="count">{{ f.count }}</span>
+      </button>
+    </sds-segmented-control>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input class="sds-input" type="text" placeholder="Search by name" aria-label="Search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </div>
+      <div class="toolbar-right">
+        <sds-button variant="secondary">Group By</sds-button>
+        <sds-segmented-control [value]="'table'" aria-label="View mode">
+          <button sds-segmented-option value="table" class="is-active">Table View</button>
+          <button sds-segmented-option value="box" disabled>Box View</button>
+        </sds-segmented-control>
+        <sds-button variant="icon" aria-label="Filter">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+        </sds-button>
+        <sds-button variant="icon" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        </sds-button>
+      </div>
+    </div>
+
+    <div class="split-view">
+      <app-calibration-table
+        [employees]="(employees$ | async) ?? []"
+        [columns]="(columns$ | async) ?? []"
+        (ratingChange)="onRatingChange($event)"
+        (commentsClick)="openComments($event)"
+        (auditClick)="openAudit($event)">
+      </app-calibration-table>
+
+      <app-distribution-panel
+        title="Lobby Distribution"
+        [data]="(distribution$ | async)!"
+        parameter="Overall Rating"
+        [postCalibration]="postCalibration"
+        [showDeviationAlert]="true"
+        deviationAlertMessage="3 employees rated 5 vs target of 1. Consider revisiting before publish."
+        (postCalibrationChange)="togglePostCalibration($event)">
+      </app-distribution-panel>
+    </div>
+  </div>
+</section>
+
+<app-comment-panel
+  *ngIf="commentPanelOpen"
+  [employee]="activeEmployee!"
+  [comments]="comments"
+  (close)="closePanels()">
+</app-comment-panel>
+
+<app-audit-panel
+  *ngIf="auditPanelOpen"
+  [employee]="activeEmployee!"
+  [entries]="auditEntries"
+  (close)="closePanels()">
+</app-audit-panel>

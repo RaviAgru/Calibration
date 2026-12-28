@@ -1,0 +1,219 @@
+@use 'src/styles/sds-tokens' as sds;
+
+:host { display: block; }
+
+// — Header strip —
+.landing-page__header {
+  background: var(--sds-bg-neutralWhite-default);
+  padding: var(--sds-padding-20) var(--sds-padding-24) 0;
+}
+
+.landing-page__header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sds-padding-12);
+}
+
+.landing-page__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-12);
+}
+
+.landing-page__title {
+  @include sds.sds-title-xs-bold;
+  color: var(--sds-text-neutral-title);
+}
+
+.landing-page__header-actions {
+  display: flex;
+  gap: var(--sds-gap-8);
+  align-items: center;
+}
+
+.landing-page__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-24);
+  padding-bottom: var(--sds-padding-16);
+  flex-wrap: wrap;
+  @include sds.sds-body-m-book;
+  color: var(--sds-text-neutral-body);
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-6);
+
+  svg { color: var(--sds-icon-neutral-default); }
+}
+
+.meta-label { color: var(--sds-text-neutral-ghost); }
+.meta-value {
+  color: var(--sds-text-neutral-title);
+  @include sds.sds-body-m-medium;
+}
+
+.info-icon {
+  width: 14px; height: 14px;
+  border-radius: var(--sds-border-radius-full);
+  border: 1px solid var(--sds-icon-neutral-default);
+  color: var(--sds-icon-neutral-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px; cursor: help; font-style: italic;
+}
+
+// — Main tabs —
+.main-tabs {
+  display: flex;
+  gap: var(--sds-gap-24);
+  padding: 0 var(--sds-padding-24);
+  background: var(--sds-bg-neutralWhite-default);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+}
+
+.main-tab {
+  background: transparent;
+  border: none;
+  padding: var(--sds-padding-12) 0;
+  cursor: pointer;
+  @include sds.sds-body-m-medium;
+  color: var(--sds-text-neutral-ghost);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-8);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &.is-active,
+  &.is-active:active,
+  &.is-active:focus,
+  &.is-active:focus-visible {
+    color: var(--sds-text-neutralBlue-active);
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0; right: 0;
+      height: 3px;
+      background: var(--sds-bg-neutralBlue-active);
+    }
+  }
+}
+
+.tab-count {
+  background: var(--sds-bg-neutralGrey-hover);
+  color: var(--sds-text-neutral-label);
+  padding: 1px var(--sds-padding-8);
+  border-radius: var(--sds-border-radius-24);
+  font-size: var(--sds-caption-medium-font-size);
+  font-weight: var(--sds-caption-medium-font-weight);
+  line-height: var(--sds-caption-medium-line-height);
+
+  .main-tab.is-active & {
+    background: var(--sds-bg-neutralBlue-active);
+    color: var(--sds-bg-neutralWhite-default);
+  }
+}
+
+// — Body —
+.landing-page__body {
+  padding: var(--sds-padding-20) var(--sds-padding-24);
+  background: var(--sds-bg-neutralGrey-light2);
+}
+
+// — Sub-filter Segmented Control —
+// [SDS: Segmented Control — node-id=6673-93780]
+// The <sds-segmented-control> host already provides the bordered group chrome.
+// We only need to style the count badge per active/inactive state.
+.sub-filters {
+  margin-bottom: var(--sds-padding-16);
+
+  .count {
+    background: var(--sds-bg-neutralGrey-hover);
+    color: var(--sds-text-neutral-label);
+    padding: 1px var(--sds-padding-6);
+    border-radius: var(--sds-border-radius-24);
+    @include sds.sds-caption-medium;
+    margin-left: var(--sds-gap-6);
+  }
+
+  // Active segment recolours the count chip
+  [sds-segmented-option].is-active .count {
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--sds-bg-neutralWhite-default);
+  }
+}
+
+// — Toolbar —
+.toolbar {
+  display: flex;
+  gap: var(--sds-gap-12);
+  align-items: center;
+  margin-bottom: var(--sds-padding-16);
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  position: relative;
+  width: 260px;
+
+  .sds-input {
+    @include sds.sds-input-base;
+    padding-right: var(--sds-padding-28);
+  }
+  svg {
+    position: absolute;
+    right: var(--sds-padding-8);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--sds-icon-neutral-default);
+    pointer-events: none;
+  }
+}
+
+.toolbar-right {
+  display: flex;
+  gap: var(--sds-gap-8);
+  align-items: center;
+  margin-left: auto;
+}
+
+// — Split view —
+.split-view {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: var(--sds-gap-16);
+}
+
+// — Lobbies grid —
+.lobbies-grid {
+  border: 1px solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-8);
+  overflow: hidden;
+  background: var(--sds-bg-neutralWhite-default);
+}
+
+.lobby-row {
+  display: grid;
+  grid-template-columns: 1.4fr 130px 180px 160px 160px 130px 50px;
+  align-items: center;
+  gap: var(--sds-gap-12);
+  padding: var(--sds-padding-16);
+  border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+
+  &--head {
+    background: var(--sds-bg-neutralGrey-light2);
+    @include sds.sds-body-s-medium;
+    color: var(--sds-text-neutral-title);
+    padding: var(--sds-padding-12) var(--sds-padding-16);
+  }
+
+  &:last-child { border-bottom: none; }
+}

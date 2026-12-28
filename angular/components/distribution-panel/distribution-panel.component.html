@@ -1,0 +1,76 @@
+<aside class="distribution-panel" aria-label="{{ title }}">
+  <div class="distribution-panel__head">
+    <div class="distribution-panel__title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sds-bg-feedback-warningHigh)" stroke-width="2" aria-hidden="true">
+        <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c1 1 1.5 2 1.5 3.3h5c0-1.3.5-2.3 1.5-3.3A7 7 0 0 0 12 2Z"/>
+      </svg>
+      {{ title }}
+    </div>
+    <div class="distribution-panel__actions">
+      <sds-button variant="icon" aria-label="Expand panel">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+      </sds-button>
+      <sds-button variant="icon" aria-label="Collapse panel">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </sds-button>
+    </div>
+  </div>
+
+  <div class="post-cal-row">
+    <span class="post-cal-label">Post Calibration</span>
+    <!-- [SDS: Toggle — node-id=6673-121156] -->
+    <sds-toggle [checked]="postCalibration" (change)="togglePostCalibration()"
+                aria-label="Toggle post-calibration view"></sds-toggle>
+  </div>
+
+  <div class="param-label">Calibration Parameter</div>
+  <div class="param-value">{{ parameter }}</div>
+
+  <!-- 🚩 SDS Gap #1 — distribution curve (no SDS chart component) -->
+  <div class="distribution-panel__chart">
+    <svg class="chart-svg" [attr.viewBox]="'0 0 ' + viewBoxW + ' ' + viewBoxH" preserveAspectRatio="none" role="img" aria-label="Rating distribution">
+      <line *ngFor="let x of data.xAxisLabels"
+            [attr.x1]="gridLineX(x)" [attr.x2]="gridLineX(x)"
+            [attr.y1]="pad" [attr.y2]="viewBoxH - pad"
+            stroke="var(--sds-border-neutralGrey-light2)" stroke-width="0.6" stroke-dasharray="2,3"/>
+      <path [attr.d]="areaFor(data.ideal)" fill="var(--sds-bg-neutralBlue-active)" fill-opacity="0.08"/>
+      <path [attr.d]="pathFor(data.ideal)" stroke="var(--sds-bg-neutralBlue-active)" stroke-width="2" fill="none" stroke-dasharray="4,3"/>
+      <path [attr.d]="areaFor(data.current)" fill="var(--sds-bg-feedback-successHigh)" fill-opacity="0.12"/>
+      <path [attr.d]="pathFor(data.current)" stroke="var(--sds-bg-feedback-successHigh)" stroke-width="2.2" fill="none"/>
+    </svg>
+    <div class="chart-x-labels">
+      <span *ngFor="let lbl of data.xAxisLabels">{{ lbl }}</span>
+    </div>
+    <div class="legend">
+      <span><span class="legend-dot legend-dot--ideal"></span>Ideal</span>
+      <span><span class="legend-dot legend-dot--current"></span>Current Distribution</span>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-block">
+      <div class="stat-num">{{ data.stats.averageRating | number:'1.2-2' }}</div>
+      <div class="stat-label">Average Rating</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num">{{ data.stats.standardDeviation | number:'1.2-2' }}</div>
+      <div class="stat-label">Standard Deviation</div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-block">
+      <div class="stat-num stat-num--success">{{ data.stats.normalization | number:'1.0-0' }}%</div>
+      <div class="stat-label">Normalization</div>
+    </div>
+    <div class="stat-block" *ngIf="data.stats.deviationVsTarget !== undefined">
+      <div class="stat-num stat-num--warning">{{ data.stats.deviationVsTarget | number:'1.0-0' }}%</div>
+      <div class="stat-label">Deviation vs Target</div>
+    </div>
+  </div>
+
+  <!-- [SDS: Alert Warning — sds-alert-warning] -->
+  <sds-alert *ngIf="showDeviationAlert" variant="warning" class="distribution-panel__alert">
+    <strong>{{ deviationAlertTitle }}</strong>
+    {{ deviationAlertMessage }}
+  </sds-alert>
+</aside>

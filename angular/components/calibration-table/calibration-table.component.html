@@ -1,0 +1,67 @@
+<!-- [SDS: Table — node-id=26561-286370] -->
+<div class="calibration-table">
+  <table class="sds-table" aria-label="Employee calibration table">
+    <thead>
+      <tr>
+        <th class="col--check"><input type="checkbox" class="sds-checkbox" aria-label="Select all"></th>
+        <th>Name & Details</th>
+        <th *ngFor="let col of columns; trackBy: trackColById">{{ col.label }}</th>
+        <th class="col--action">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let e of employees; trackBy: trackById">
+        <td class="col--check"><input type="checkbox" class="sds-checkbox" [attr.aria-label]="'Select ' + e.name"></td>
+        <td>
+          <div class="emp-cell">
+            <!-- [SDS: Avatar — node-id=6673-135192] -->
+            <sds-avatar [imageUrl]="e.imageUrl" [name]="e.name" size="medium"></sds-avatar>
+            <div>
+              <a class="emp-name" [attr.aria-label]="'Open profile for ' + e.name">{{ e.name }}</a>
+              <div class="emp-id">{{ e.id }}</div>
+            </div>
+          </div>
+        </td>
+        <td *ngFor="let col of columns; trackBy: trackColById" class="rating-cell">
+          <!-- [SDS: Dropdown — node-id=6673-124174] -->
+          <select class="sds-select"
+                  [value]="e.ratings[col.id]"
+                  (change)="onRatingChange(e.id, col.id, $any($event.target).value)"
+                  [attr.aria-label]="col.label + ' for ' + e.name">
+            <option *ngFor="let r of col.ratingScale" [value]="r">{{ r }}</option>
+          </select>
+        </td>
+        <td>
+          <div class="action-cell">
+            <sds-button variant="icon"
+                        (click)="commentsClick.emit(e.id)"
+                        [attr.aria-label]="'Open comments for ' + e.name">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/>
+              </svg>
+              <span class="action-dot" *ngIf="e.commentCount">{{ e.commentCount }}</span>
+            </sds-button>
+            <sds-button variant="icon"
+                        (click)="auditClick.emit(e.id)"
+                        [attr.aria-label]="'Open audit log for ' + e.name">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </sds-button>
+            <sds-button variant="icon" aria-label="More actions">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+            </sds-button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- [SDS: Pagination — node-id=27598-8536] -->
+  <sds-pagination class="calibration-table__pagination"
+                  [totalRecords]="totalRecords"
+                  [currentPage]="currentPage"
+                  [totalPages]="totalPages"
+                  [pageSize]="pageSize"
+                  (pageChange)="pageChange.emit($event)"
+                  (pageSizeChange)="pageSizeChange.emit($event)">
+  </sds-pagination>
+</div>

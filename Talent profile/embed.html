@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent Profile — Embed</title>
+  <link rel="stylesheet" href="styles/sds-tokens.css">
+  <link rel="stylesheet" href="styles/sds-components.css">
+  <link rel="stylesheet" href="styles/panel.css">
+  <link rel="stylesheet" href="styles/sections.css">
+  <style>
+    /* Transparent so the host page shows through the scrim. No demo table here —
+       this page is loaded inside a full-viewport iframe by the host (calibration
+       / lobby) and renders only the slide-in Talent Profile panel. */
+    html, body { margin: 0; background: transparent; }
+  </style>
+</head>
+<body>
+  <div class="tp-overlay" id="tp-overlay"></div>
+  <aside class="tp-panel" id="tp-panel" role="dialog" aria-modal="true" aria-label="Talent Profile"></aside>
+
+  <!-- Classic scripts (work over file://). Order: icons → ui → data → sections → panel.
+       Loaded via an ordered loader so the host's ?cb= cache-bust token propagates to the
+       modules too — the embed always runs code matching the host's request (no stale JS
+       after an edit). async=false preserves classic execution order; file:// skips the
+       query (some browsers can't fetch file URLs with a query string). -->
+  <script>
+  (function () {
+    var files = [
+      'js/icons.js', 'js/ui.js', 'js/data.js',
+      'js/sections/PanelHeader.js', 'js/sections/ProfileBanner.js', 'js/sections/AISection.js',
+      'js/sections/EmploymentDetails.js', 'js/sections/PersonalDetails.js', 'js/sections/CurrentState.js',
+      'js/sections/PeerInsights.js', 'js/sections/FuturePotential.js', 'js/sections/LearningOrientation.js',
+      'js/panel.js'
+    ];
+    var isFile = location.protocol === 'file:';
+    var cb = null;
+    try { cb = new URLSearchParams(location.search).get('cb'); } catch (_) {}
+    if (!cb) cb = String(Date.now());
+    files.forEach(function (src) {
+      var s = document.createElement('script');
+      s.src = isFile ? src : (src + '?v=' + encodeURIComponent(cb));
+      s.async = false; // execute in insertion order (classic-script semantics)
+      document.head.appendChild(s);
+    });
+  })();
+  </script>
+</body>
+</html>

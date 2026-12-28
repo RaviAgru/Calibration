@@ -1,0 +1,106 @@
+@use 'src/styles/sds-tokens' as sds;
+
+:host { display: block; }
+
+.calibration-table {
+  border: 1px solid var(--sds-border-neutralGrey-light2);
+  border-radius: var(--sds-border-radius-8);
+  overflow: hidden;
+  background: var(--sds-bg-neutralWhite-default);
+}
+
+.sds-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead th {
+    background: var(--sds-bg-neutralGrey-light2);
+    text-align: left;
+    padding: var(--sds-padding-12);
+    border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+    white-space: nowrap;
+    color: var(--sds-text-neutral-title);
+    @include sds.sds-body-s-medium;
+  }
+
+  tbody td {
+    padding: var(--sds-padding-12);
+    border-bottom: 1px solid var(--sds-border-neutralGrey-light2);
+    vertical-align: middle;
+    color: var(--sds-text-neutral-body);
+    @include sds.sds-body-m-book;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--sds-bg-neutralBlue-light1); }
+}
+
+.col--check  { width: 36px; }
+.col--action { width: 120px; }
+
+.sds-checkbox {
+  width: 16px; height: 16px;
+  cursor: pointer;
+  accent-color: var(--sds-bg-neutralBlue-active);
+}
+
+.emp-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-gap-12);
+}
+
+.emp-name {
+  color: var(--sds-text-neutralBlue-active);
+  @include sds.sds-body-m-medium;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+.emp-id {
+  @include sds.sds-body-s-book;
+  color: var(--sds-text-neutral-ghost);
+  margin-top: 2px;
+}
+
+.rating-cell {
+  padding: var(--sds-padding-8) var(--sds-padding-12) !important;
+}
+
+// [SDS: Select base — sds-select-base mixin]
+.sds-select {
+  @include sds.sds-select-base;
+  width: 90px;
+}
+
+.action-cell {
+  display: flex;
+  gap: var(--sds-gap-12);
+  align-items: center;
+}
+
+.action-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 14px;
+  height: 14px;
+  background: var(--sds-bg-neutralBlue-active);
+  color: var(--sds-bg-neutralWhite-default);
+  border-radius: var(--sds-border-radius-24);
+  padding: 0 var(--sds-padding-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--sds-caption-medium-font-size);
+  font-weight: var(--sds-caption-medium-font-weight);
+  line-height: var(--sds-caption-medium-line-height);
+  border: 1.5px solid var(--sds-bg-neutralWhite-default);
+}
+
+.calibration-table__pagination {
+  display: block;
+  border-top: 1px solid var(--sds-border-neutralGrey-light2);
+}
